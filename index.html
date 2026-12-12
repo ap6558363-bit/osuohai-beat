@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Осуохай Бит — Якутский музыкальный конструктор</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center bottom, #1b2845 0%, #090d16 80%);
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  header { text-align: center; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: 2px; color: #ffbe55; text-shadow: 0 0 15px rgba(255,190,85,0.4); }
+  p.subtitle { margin: 5px 0 0; font-size: 14px; color: #a0b2c6; }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    height: 400px;
+    margin: 10px 0;
+  }
+
+  /* Персонажи полукругом */
+  .char-slot {
+    position: absolute;
+    width: 105px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s;
+  }
+
+  /* Позиции дугой (полукругом) */
+  .pos-0 { left: 10%; top: 72%; }
+  .pos-1 { left: 22%; top: 42%; }
+  .pos-2 { left: 39%; top: 23%; }
+  .pos-3 { left: 61%; top: 23%; }
+  .pos-4 { left: 78%; top: 42%; }
+  .pos-5 { left: 90%; top: 72%; }
+
+  .avatar {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #1e293b;
+    border: 3px solid #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .char-slot.active .avatar {
+    border-color: #ffbe55;
+    background: #2d3e59;
+    box-shadow: 0 0 25px rgba(255, 190, 85, 0.6);
+    animation: dance 0.52s infinite alternate ease-in-out;
+  }
+
+  .char-slot.recording .avatar {
+    border-color: #ef4444;
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.9);
+    animation: pulse 0.4s infinite alternate;
+  }
+
+  @keyframes dance {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-10px) scale(1.06); }
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.1); }
+  }
+
+  .label {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+    padding: 3px 8px;
+    border-radius: 10px;
+  }
+
+  .mic-controls {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+  }
+  .btn-mini {
+    background: #334155;
+    border: 1px solid #64748b;
+    color: #fff;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .btn-mini:hover { background: #475569; }
+  .btn-mini.rec { background: #b91c1c; border-color: #f87171; }
+
+  /* Костер в центре */
+  .fire-center {
+    position: absolute;
+    left: 50%;
+    top: 76%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+  .fire-circle {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff7b00 0%, #992600 70%, #2a0a00 100%);
+    border: 3px solid #ffae42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    box-shadow: 0 0 35px rgba(255, 115, 0, 0.5);
+    transition: 0.3s;
+  }
+  .fire-center.active .fire-circle {
+    box-shadow: 0 0 55px rgba(255, 150, 0, 0.95);
+    animation: dance 0.3s infinite alternate;
+  }
+
+  .controls-bar {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  button.main-btn {
+    background: #ffbe55;
+    color: #0f172a;
+    border: none;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255,190,85,0.3);
+  }
+  button.main-btn:hover { background: #ffd080; }
+  #status { font-size: 14px; color: #ffbe55; min-height: 20px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔥 ОСУОХАЙ БИТ</h1>
+  <p class="subtitle">Нажимай на костер и персонажей, чтобы включить звук. Нажми 🎤 чтобы записать свой голос!</p>
+</header>
+
+<div id="status">Нажми на любой элемент, чтобы запустить ритм</div>
+
+<div class="stage">
+  <!-- 3 встроенных инструмента -->
+  <div class="char-slot pos-0" id="slot-0">
+    <div class="avatar" onclick="toggleSlot(0)">🥁</div>
+    <div class="label">Бубен</div>
+  </div>
+
+  <div class="char-slot pos-1" id="slot-1">
+    <div class="avatar" onclick="toggleSlot(1)">🪘</div>
+    <div class="label">Барабаны</div>
+  </div>
+
+  <div class="char-slot pos-2" id="slot-2">
+    <div class="avatar" onclick="toggleSlot(2)">🎶</div>
+    <div class="label">Хомус</div>
+  </div>
+
+  <!-- 3 персонажа для записи с микрофона -->
+  <div class="char-slot pos-3" id="slot-3">
+    <div class="avatar" onclick="toggleSlot(3)">🧥</div>
+    <div class="label">Голос 1</div>
+    <div class="mic-controls">
+      <button class="btn-mini rec" onclick="recordVoice(3)">🎤 Запись</button>
+    </div>
+  </div>
+
+  <div class="char-slot pos-4" id="slot-4">
+    <div class="avatar" onclick="toggleSlot(4)">🧣</div>
+    <div class="label">Голос 2</div>
+    <div class="mic-controls">
+      <button class="btn-mini rec" onclick="recordVoice(4)">🎤 Запись</button>
+    </div>
+  </div>
+
+  <div class="char-slot pos-5" id="slot-5">
+    <div class="avatar" onclick="toggleSlot(5)">❄️</div>
+    <div class="label">Голос 3</div>
+    <div class="mic-controls">
+      <button class="btn-mini rec" onclick="recordVoice(5)">🎤 Запись</button>
+    </div>
+  </div>
+
+  <!-- Костер в центре -->
+  <div class="fire-center" id="fire-btn" onclick="toggleFire()">
+    <div class="fire-circle">🔥</div>
+    <div class="label">Костер (Уот)</div>
+  </div>
+</div>
+
+<div class="controls-bar">
+  <button class="main-btn" onclick="stopAll()">⏹ Остановить всех</button>
+</div>
+
+<script>
+  let audioCtx = null;
+  let isPlaying = false;
+  let step = 0;
+  let timer = null;
+  const BPM = 115;
+  const stepTime = (60 / BPM / 2) * 1000; // 8-е доли
+
+  const activeSlots = [false, false, false, false, false, false];
+  const voiceBuffers = [null, null, null, null, null, null];
+  const voiceSources = [null, null, null, null, null, null];
+  let fireActive = false;
+  let fireNode = null;
+  let reverbNode = null;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      createReverb();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!isPlaying) {
+      isPlaying = true;
+      timer = setInterval(tick, stepTime);
+    }
+  }
+
+  // Создаем эффект пространства (эхо долины)
+  function createReverb() {
+    const length = audioCtx.sampleRate * 1.5;
+    const impulse = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const channel = impulse.getChannelData(c);
+      for (let i = 0; i < length; i++) {
+        channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.5);
+      }
+    }
+    reverbNode = audioCtx.createConvolver();
+    reverbNode.buffer = impulse;
+    const wetGain = audioCtx.createGain();
+    wetGain.gain.value = 0.35;
+    reverbNode.connect(wetGain);
+    wetGain.connect(audioCtx.destination);
+  }
+
+  // Звук костра (треск)
+  function toggleFire() {
+    initAudio();
+    fireActive = !fireActive;
+    document.getElementById('fire-btn').classList.toggle('active', fireActive);
+    if (fireActive) {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.03;
+      }
+      fireNode = audioCtx.createBufferSource();
+      fireNode.buffer = buffer;
+      fireNode.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1000;
+
+      fireNode.connect(filter);
+      filter.connect(audioCtx.destination);
+      fireNode.start();
+    } else if (fireNode) {
+      fireNode.stop();
+      fireNode = null;
+    }
+  }
+
+  function toggleSlot(index) {
+    initAudio();
+    if (index >= 3 && !voiceBuffers[index]) {
+      setStatus('Сначала нажми «🎤 Запись» под этим персонажем!');
+      return;
+    }
+    activeSlots[index] = !activeSlots[index];
+    document.getElementById('slot-' + index).classList.toggle('active', activeSlots[index]);
+    if (!activeSlots[index] && voiceSources[index]) {
+      try { voiceSources[index].stop(); } catch(e) {}
+      voiceSources[index] = null;
+    }
+  }
+
+  // Генератор шаманского бубна
+  function playShamanDrum() {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(42, audioCtx.currentTime + 0.35);
+
+    gain.gain.setValueAtTime(0.9, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    gain.connect(reverbNode);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.45);
+  }
+
+  // Генератор барабанов (перкуссия)
+  function playPercussion(isSnare) {
+    const bufferSize = audioCtx.sampleRate * 0.15;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = isSnare ? 'bandpass' : 'highpass';
+    filter.frequency.value = isSnare ? 1200 : 6000;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(isSnare ? 0.4 : 0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (isSnare ? 0.15 : 0.06));
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start();
+  }
+
+  // Синтезатор Хомуса (варгана)
+  function playKhomus(stepIndex) {
+    const notes = [110, 110, 165, 110, 146.8, 165, 196, 165]; // Ля-минор пентатоника
+    const freq = notes[stepIndex % notes.length];
+
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, audioCtx.currentTime); // Основной тон бурдона
+
+    filter.type = 'bandpass';
+    filter.Q.value = 14; // Резонанс варгана
+    filter.frequency.setValueAtTime(freq * 4, audioCtx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(freq * 6, audioCtx.currentTime + 0.15);
+
+    gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    gain.connect(reverbNode);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.23);
+  }
+
+  // Главный ритм-движок (каждый такт)
+  function tick() {
+    const s = step % 8;
+
+    // 0: Шаманский бубен
+    if (activeSlots[0] && (s === 0 || s === 3 || s === 4)) playShamanDrum();
+
+    // 1: Барабаны
+    if (activeSlots[1]) {
+      if (s === 2 || s === 6) playPercussion(true);
+      else playPercussion(false);
+    }
+
+    // 2: Хомус
+    if (activeSlots[2]) playKhomus(s);
+
+    // 3, 4, 5: Записанные голоса (запуск строго в начале цикла из 8 долей)
+    if (s === 0) {
+      for (let i = 3; i <= 5; i++) {
+        if (activeSlots[i] && voiceBuffers[i]) {
+          if (voiceSources[i]) { try { voiceSources[i].stop(); } catch(e) {} }
+          const src = audioCtx.createBufferSource();
+          src.buffer = voiceBuffers[i];
+          src.connect(audioCtx.destination);
+          src.connect(reverbNode); // Добавляем красивое эхо!
+          src.start();
+          voiceSources[i] = src;
+        }
+      }
+    }
+
+    step++;
+  }
+
+  // Запись голоса с микрофона
+  async function recordVoice(index) {
+    initAudio();
+    const slotEl = document.getElementById('slot-' + index);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      const chunks = [];
+
+      slotEl.classList.add('recording');
+      setStatus('🔴 Идет запись (2 секунды)... Издай звук в такт!');
+
+      mediaRecorder.ondataavailable = e => chunks.push(e.data);
+      mediaRecorder.onstop = async () => {
+        slotEl.classList.remove('recording');
+        stream.getTracks().forEach(track => track.stop());
+        const blob = new Blob(chunks);
+        const arrayBuffer = await blob.arrayBuffer();
+        voiceBuffers[index] = await audioCtx.decodeAudioData(arrayBuffer);
+        activeSlots[index] = true;
+        slotEl.classList.add('active');
+        setStatus('✅ Записано! Персонаж вступил в хоровод.');
+      };
+
+      mediaRecorder.start();
+      const loopDuration = stepTime * 8; // Ровно 1 музыкальный квадрат
+      setTimeout(() => mediaRecorder.stop(), loopDuration);
+
+    } catch (err) {
+      setStatus('⚠️ Нет доступа к микрофону. Разреши доступ в браузере.');
+    }
+  }
+
+  function stopAll() {
+    for (let i = 0; i < 6; i++) {
+      activeSlots[i] = false;
+      document.getElementById('slot-' + i).classList.remove('active');
+      if (voiceSources[i]) { try { voiceSources[i].stop(); } catch(e) {} }
+    }
+    if (fireActive) toggleFire();
+    setStatus('Тишина у костра.');
+  }
+
+  function setStatus(text) {
+    document.getElementById('status').innerText = text;
+  }
+</script>
+</body>
+</html>
