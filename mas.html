@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мас-рестлинг</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: radial-gradient(circle at center 50%, #1e293b 0%, #0f172a 70%, #05080f 100%);
+    color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 15px; overflow: hidden;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .btn-back {
+    background: #1e293b; color: #ffbe55; border: 1px solid #ffbe55;
+    padding: 6px 12px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 12px;
+  }
+  h1 { margin: 0; font-size: 18px; color: #ffbe55; }
+
+  .arena { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .timer {
+    font-size: 32px; font-weight: 800; color: #ffbe55; margin-bottom: 10px;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 20px rgba(255,190,85,0.4);
+  }
+  .timer.danger { color: #ef4444; animation: pulseDanger 0.5s infinite alternate; }
+  @keyframes pulseDanger { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .bar-wrap {
+    width: 100%; max-width: 420px; height: 24px; background: #0a0f1e;
+    border-radius: 12px; border: 2px solid #475569; position: relative; overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.5); margin-bottom: 20px;
+  }
+  .bar-p1 {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    background: linear-gradient(90deg, #1d4ed8, #3b82f6); transition: width 0.08s linear;
+  }
+  .bar-p2 {
+    position: absolute; top: 0; bottom: 0; right: 0;
+    background: linear-gradient(270deg, #b91c1c, #ef4444); transition: width 0.08s linear;
+  }
+  .center-mark {
+    position: absolute; top: -2px; bottom: -2px; left: 50%; width: 3px;
+    background: #ffbe55; z-index: 5; box-shadow: 0 0 10px rgba(255,190,85,0.9); transition: left 0.08s linear;
+  }
+
+  .svg-container {
+    width: 100%; max-width: 500px; background: rgba(30, 41, 59, 0.4);
+    border-radius: 20px; border: 2px solid rgba(255, 190, 85, 0.2);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5); margin-bottom: 20px; position: relative;
+  }
+  svg { display: block; width: 100%; height: auto; }
+
+  .tap-zones { display: flex; gap: 10px; width: 100%; max-width: 500px; height: 120px; }
+  .tap-btn {
+    flex: 1; border-radius: 18px; border: none; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer;
+    transition: transform 0.08s, filter 0.08s, opacity 0.2s; position: relative; overflow: hidden; touch-action: manipulation;
+  }
+  .tap-btn:active { transform: scale(0.95); filter: brightness(1.3); }
+  .p1-btn { background: linear-gradient(180deg, #2563eb, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a; }
+  .p2-btn { background: linear-gradient(180deg, #dc2626, #b91c1c); box-shadow: 0 4px 0 #7f1d1d; }
+  .tap-btn:active { box-shadow: 0 1px 0 rgba(0,0,0,0.3); }
+
+  #countdown {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 120px; font-weight: 900; color: #ffbe55; text-shadow: 0 0 40px rgba(255,190,85,0.8);
+    z-index: 25; pointer-events: none;
+  }
+  #countdown.hidden { display: none; }
+
+  .menu-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center; z-index: 20;
+  }
+  .menu-overlay.hidden { display: none !important; }
+  .menu-label { font-size: 12px; color: #64748b; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .main-btn {
+    background: #ffbe55; color: #0f172a; border: none; padding: 12px 22px; font-size: 15px; font-weight: bold;
+    border-radius: 12px; margin: 5px; cursor: pointer; min-width: 220px; transition: transform 0.1s;
+  }
+  .main-btn:active { transform: scale(0.96); }
+  .diff-btn { background: #1e293b; color: #ffbe55; border: 1.5px solid #ffbe55; }
+  .vs-btn { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+  .hidden { display: none !important; }
+  
+  .code-input {
+    padding: 12px; border-radius: 12px; border: 2px solid #475569; background: #1e293b;
+    color: #fff; font-size: 24px; text-align: center; width: 160px; letter-spacing: 5px;
+    font-weight: bold; margin-top: 10px; outline: none;
+  }
+  .code-input:focus { border-color: #ffbe55; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <button class="btn-back" onclick="location.href='index.html'">🏠 Меню</button>
+  <h1>🪵 МАС-РЕСТЛИНГ</h1>
+  <div style="width:70px;"></div>
+</div>
+
+<div class="arena">
+  <div class="timer" id="timer">15.0</div>
+  
+  <div class="bar-wrap">
+    <div class="bar-p1" id="bar-p1" style="width:50%"></div>
+    <div class="bar-p2" id="bar-p2" style="width:50%"></div>
+    <div class="center-mark" id="center-mark"></div>
+  </div>
+
+  <div class="svg-container">
+    <svg viewBox="0 0 400 200">
+      <rect x="0" y="0" width="400" height="200" fill="#0f172a" opacity="0.6"/>
+      <rect x="170" y="120" width="60" height="50" rx="4" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+      <rect x="170" y="120" width="30" height="50" fill="#3b82f6" opacity="0.4" rx="4"/>
+      <rect x="200" y="120" width="30" height="50" fill="#ef4444" opacity="0.4" rx="4"/>
+      <line x1="200" y1="120" x2="200" y2="170" stroke="#ffbe55" stroke-width="2"/>
+
+      <g id="p1-figure">
+        <line x1="130" y1="130" x2="170" y2="130" stroke="#2563eb" stroke-width="14" stroke-linecap="round"/>
+        <line id="p1-torso" x1="100" y1="90" x2="130" y2="130" stroke="#2563eb" stroke-width="18" stroke-linecap="round"/>
+        <circle id="p1-head" cx="90" cy="80" r="16" fill="#2563eb"/>
+        <line id="p1-arm" x1="100" y1="90" x2="180" y2="80" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/>
+      </g>
+
+      <g id="p2-figure">
+        <line x1="270" y1="130" x2="230" y2="130" stroke="#dc2626" stroke-width="14" stroke-linecap="round"/>
+        <line id="p2-torso" x1="300" y1="90" x2="270" y2="130" stroke="#dc2626" stroke-width="18" stroke-linecap="round"/>
+        <circle id="p2-head" cx="310" cy="80" r="16" fill="#dc2626"/>
+        <line id="p2-arm" x1="300" y1="90" x2="220" y2="80" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/>
+      </g>
+
+      <rect id="stick" x="180" y="72" width="40" height="12" rx="6" fill="#d97706" stroke="#fbbf24" stroke-width="3"/>
+    </svg>
+  </div>
+</div>
+
+<div class="tap-zones">
+  <button class="tap-btn p1-btn" id="btn-left">⬅️ ТЯНИ<br><small>Игрок 1</small></button>
+  <button class="tap-btn p2-btn hidden" id="btn-right">ТЯНИ ➡️<br><small>Игрок 2</small></button>
+</div>
+
+<div id="countdown" class="hidden"></div>
+
+<div class="menu-overlay" id="menu">
+  <h1 id="result-title" style="font-size:26px; margin-bottom:10px;">🪵 МАС-РЕСТЛИНГ</h1>
+  <p id="result-desc" style="color:#cbd5e1; max-width:340px; margin-bottom:20px;">
+    Перетяни соперника за 15 секунд!
+  </p>
+
+  <div class="menu-label">Против Боотура</div>
+  <button class="main-btn diff-btn" onclick="startMatch('easy', false)">🌱 Лёгкий Боотур</button>
+  <button class="main-btn diff-btn" onclick="startMatch('medium', false)">⚔️ Средний Боотур</button>
+  <button class="main-btn diff-btn" onclick="startMatch('hard', false)">🔥 Злой Боотур</button>
+
+  <div class="menu-label">С другом</div>
+  <button class="main-btn vs-btn" onclick="startMatch(null, true)">👥 На одном телефоне</button>
+  <button class="main-btn vs-btn" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);" onclick="showNetworkMenu()">🌐 Играть по сети</button>
+</div>
+
+<div class="menu-overlay hidden" id="network-menu">
+  <h2 style="color:#ffbe55;">🌐 Сетевая игра</h2>
+  <p style="color:#cbd5e1; font-size:14px;">Создай игру и отправь код другу,<br>или введи код, чтобы подключиться.</p>
+  
+  <button class="main-btn" onclick="createRoom()">➕ Создать игру</button>
+  
+  <div style="margin: 15px 0; color:#64748b; font-size: 12px;">— ИЛИ —</div>
+  
+  <input type="number" id="room-code-input" class="code-input" placeholder="0000" maxlength="4">
+  <button class="main-btn" onclick="joinRoom()" style="margin-top: 10px;">Подключиться</button>
+  
+  <button class="btn-back" style="margin-top: 25px;" onclick="document.getElementById('network-menu').classList.add('hidden'); document.getElementById('menu').classList.remove('hidden')">← Назад</button>
+</div>
+
+<div class="menu-overlay hidden" id="waiting-screen">
+  <h2 style="color:#ffbe55;">Ожидание друга...</h2>
+  <p style="color:#cbd5e1;">Скажи другу этот код:</p>
+  <div id="room-code-display" style="font-size: 56px; font-weight: 900; color: #60a5fa; letter-spacing: 8px; margin: 20px 0; text-shadow: 0 0 20px rgba(96,165,250,0.5);"></div>
+  <p style="color:#64748b; font-size: 12px;">Когда друг подключится, игра начнется автоматически.</p>
+  <button class="btn-back" style="margin-top: 20px;" onclick="location.reload()">Отмена</button>
+</div>
+
+<script>
+  let pos = 50, timeLeft = 15.0, running = false, twoPlayers = false, difficulty = 'medium';
+  let loopId = null, audioCtx = null;
+  let peer = null, conn = null, isHost = true;
+
+  const MATCH_TIME = 15.0, TAP_PULL = 4, HOLD_PULL = 0.35;
+  const BOT_POWER = { easy: 0.35, medium: 0.95, hard: 1.35 };
+
+  const elBarP1 = document.getElementById('bar-p1'), elBarP2 = document.getElementById('bar-p2');
+  const elMark = document.getElementById('center-mark'), elTimer = document.getElementById('timer');
+  const elMenu = document.getElementById('menu'), elTitle = document.getElementById('result-title');
+  const elDesc = document.getElementById('result-desc'), elCountdown = document.getElementById('countdown');
+  const elBtnLeft = document.getElementById('btn-left'), elBtnRight = document.getElementById('btn-right');
+  const stick = document.getElementById('stick');
+  const p1Torso = document.getElementById('p1-torso'), p1Head = document.getElementById('p1-head'), p1Arm = document.getElementById('p1-arm');
+  const p2Torso = document.getElementById('p2-torso'), p2Head = document.getElementById('p2-head'), p2Arm = document.getElementById('p2-arm');
+
+  function beep(freq, dur, type = 'sine', vol = 0.15) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function vibrate(p) { if (navigator.vibrate) navigator.vibrate(p); }
+
+  function showNetworkMenu() {
+    document.getElementById('menu').classList.add('hidden');
+    document.getElementById('network-menu').classList.remove('hidden');
+  }
+
+  function createRoom() {
+    if (peer) peer.destroy();
+    const roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+    document.getElementById('room-code-display').innerText = roomCode;
+    document.getElementById('network-menu').classList.add('hidden');
+    document.getElementById('waiting-screen').classList.remove('hidden');
+    
+    peer = new Peer('mas-' + roomCode);
+    peer.on('open', () => { console.log('Ожидание...'); });
+    peer.on('connection', (connection) => {
+      conn = connection;
+      setupConnection();
+      document.getElementById('waiting-screen').classList.add('hidden');
+      startOnlineMatch(true);
+    });
+    peer.on('error', (err) => { alert('Ошибка сервера: ' + err.type + '. Попробуй еще раз.'); });
+  }
+
+  function joinRoom() {
+    const code = document.getElementById('room-code-input').value;
+    if (code.length !== 4) return alert('Введи 4 цифры!');
+    if (peer) peer.destroy();
+    
+    peer = new Peer();
+    peer.on('open', () => {
+      conn = peer.connect('mas-' + code);
+      setupConnection();
+      startOnlineMatch(false);
+    });
+    peer.on('error', (err) => { alert('Не удалось подключиться. Проверь код и интернет.'); });
+  }
+
+  function setupConnection() {
+    conn.on('data', (data) => {
+      if (isHost) {
+        if (data.type === 'pull') pull(data.dir, true, true);
+      } else {
+        if (data.type === 'state') {
+          pos = data.pos; timeLeft = data.timeLeft; running = data.running;
+          updateUI();
+          if (data.end !== undefined) endMatch(data.end);
+        }
+      }
+    });
+    conn.on('close', () => { alert('Соперник отключился!'); location.reload(); });
+  }
+
+  function startOnlineMatch(host) {
+    isHost = host; twoPlayers = true; difficulty = 'online';
+    pos = 50; timeLeft = MATCH_TIME; running = false;
+    clearInterval(loopId);
+    updateUI();
+    
+    elMenu.classList.add('hidden');
+    document.getElementById('network-menu').classList.add('hidden');
+    elBtnRight.classList.remove('hidden');
+    
+    elBtnLeft.innerHTML = isHost ? '⬅️ ТЯНИ<br><small>Твой борец</small>' : '⬅️ ТЯНИ<br><small>Борец друга</small>';
+    elBtnRight.innerHTML = isHost ? 'ТЯНИ ➡️<br><small>Борец друга</small>' : 'ТЯНИ ➡️<br><small>Твой борец</small>';
+    
+    if (isHost) {
+      elBtnRight.style.opacity = '0.3'; elBtnRight.style.pointerEvents = 'none';
+    } else {
+      elBtnLeft.style.opacity = '0.3'; elBtnLeft.style.pointerEvents = 'none';
+    }
+
+    countdown(() => {
+      running = true;
+      loopId = setInterval(gameTick, 100);
+    });
+  }
+
+  function startMatch(diff, is2P) {
+    twoPlayers = is2P; difficulty = diff || 'medium';
+    isHost = true;
+    pos = 50; timeLeft = MATCH_TIME; running = false;
+    clearInterval(loopId); updateUI();
+
+    // 👇 НОВОЕ: сброс кнопок после сетевого режима
+    elBtnLeft.innerHTML  = '⬅️ ТЯНИ<br><small>Игрок 1</small>';
+    elBtnRight.innerHTML = 'ТЯНИ ➡️<br><small>Игрок 2</small>';
+    elBtnLeft.style.opacity = '1';  elBtnLeft.style.pointerEvents  = 'auto';
+    elBtnRight.style.opacity = '1'; elBtnRight.style.pointerEvents = 'auto';
+
+    elMenu.classList.add('hidden');
+    elBtnRight.classList.toggle('hidden', !is2P);
+    elTimer.classList.remove('danger');
+
+    countdown(() => { running = true; loopId = setInterval(gameTick, 100); });
+  }
+
+  function countdown(onDone) {
+    elCountdown.classList.remove('hidden');
+    let n = 3;
+    const step = () => {
+      if (n > 0) {
+        elCountdown.innerText = n; beep(440, 0.1, 'sine', 0.2); vibrate(30);
+        n--; setTimeout(step, 700);
+      } else {
+        elCountdown.innerText = 'ТАРТ!'; elCountdown.style.color = '#4ade80';
+        beep(880, 0.25, 'square', 0.2); vibrate([50, 30, 50]);
+        setTimeout(() => { elCountdown.classList.add('hidden'); onDone(); }, 600);
+      }
+    };
+    step();
+  }
+
+  function gameTick() {
+    if (!running) return;
+    if (difficulty === 'online' && !isHost) return;
+
+    timeLeft -= 0.1;
+
+    if (!twoPlayers) {
+      const base = BOT_POWER[difficulty];
+      const rush = (Math.sin(performance.now() / 450) > 0.75) ? base * 1.6 : 0;
+      pos += base + rush;
+    }
+
+    if (timeLeft <= 3) elTimer.classList.add('danger'); else elTimer.classList.remove('danger');
+    updateUI();
+
+    if (difficulty === 'online' && isHost && conn) {
+      conn.send({ type: 'state', pos, timeLeft, running });
+    }
+
+    if (pos <= 4)       return endMatch(1);
+    if (pos >= 96)      return endMatch(2);
+    if (timeLeft <= 0) {
+      if (pos < 48)       return endMatch(1);
+      else if (pos > 52)  return endMatch(2);
+      else                return endMatch(0);
+    }
+  }
+
+  function pull(dir, isTap, fromNetwork = false) {
+    if (!running) return;
+    const delta = isTap ? TAP_PULL : HOLD_PULL;
+    pos = Math.max(0, Math.min(100, pos + dir * delta));
+    updateUI();
+
+    if (difficulty === 'online' && conn && !fromNetwork) {
+      if (!isHost) conn.send({ type: 'pull', dir });
+    }
+
+    if (isTap) { vibrate(10); beep(dir < 0 ? 220 : 320, 0.05, 'square', 0.08); }
+  }
+
+  function bindButton(el, dir) {
+    let holdTimer = null;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (twoPlayers && difficulty === 'online') {
+        if (isHost && dir === 1) return;
+        if (!isHost && dir === -1) return;
+      }
+      pull(dir, true);
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => pull(dir, false), 100);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => clearInterval(holdTimer)));
+  }
+  bindButton(elBtnLeft, -1); bindButton(elBtnRight, +1);
+
+  document.addEventListener('keydown', (e) => {
+    if (!running) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a')  pull(-1, true);
+    if (e.key === 'ArrowRight' || e.key === 'l') pull(+1, true);
+  });
+
+  function updateUI() {
+    elBarP1.style.width = (100 - pos) + '%';
+    elBarP2.style.width = pos + '%';
+    elMark.style.left = pos + '%';
+    elTimer.innerText = Math.max(0, timeLeft).toFixed(1);
+
+    const stickX = 200 + (pos - 50) * 2.4; 
+    const clampedX = Math.max(120, Math.min(280, stickX));
+    stick.setAttribute('x', clampedX - 20);
+
+    const p1Lean = Math.max(-25, Math.min(25, (50 - pos) * 0.8));
+    p1Head.setAttribute('cx', 90 - p1Lean); p1Torso.setAttribute('x1', 100 - p1Lean);
+    p1Arm.setAttribute('x1', 100 - p1Lean); p1Arm.setAttribute('x2', clampedX - 15);
+
+    const p2Lean = Math.max(-25, Math.min(25, (pos - 50) * 0.8));
+    p2Head.setAttribute('cx', 310 + p2Lean); p2Torso.setAttribute('x1', 300 + p2Lean);
+    p2Arm.setAttribute('x1', 300 + p2Lean); p2Arm.setAttribute('x2', clampedX + 15);
+  }
+
+  function endMatch(winner) {
+    running = false;
+    clearInterval(loopId);
+    
+    if (difficulty === 'online' && isHost && conn) {
+      conn.send({ type: 'state', pos, timeLeft, running, end: winner });
+    }
+
+    if (winner === 1) {
+      elTitle.innerText = '🏆 ПОБЕДА ИГРОКА 1!'; elTitle.style.color = '#60a5fa';
+      beep(523, 0.15, 'sine', 0.2); setTimeout(() => beep(659, 0.15, 'sine', 0.2), 130); setTimeout(() => beep(784, 0.3,  'sine', 0.2), 260);
+      vibrate([100, 50, 100]);
+    } else if (winner === 2) {
+      elTitle.innerText = twoPlayers ? '🏆 ПОБЕДА ИГРОКА 2!' : '❄️ БООТУР ОДОЛЕЛ ТЕБЯ!'; elTitle.style.color = '#ef4444';
+      beep(392, 0.15, 'sine', 0.2); setTimeout(() => beep(330, 0.15, 'sine', 0.2), 130); setTimeout(() => beep(262, 0.3,  'sine', 0.2), 260);
+      vibrate([100, 50, 100]);
+    } else {
+      elTitle.innerText = '🤝 НИЧЬЯ!'; elTitle.style.color = '#ffbe55';
+      beep(440, 0.3, 'triangle', 0.15); vibrate(200);
+    }
+
+    setTimeout(() => {
+      elMenu.classList.remove('hidden');
+      elBtnRight.classList.add('hidden');
+      pos = 50; timeLeft = MATCH_TIME; updateUI();
+      if (difficulty === 'online') location.reload();
+    }, 2000);
+  }
+
+  updateUI();
+</script>
+</body>
+</html>

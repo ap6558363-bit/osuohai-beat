@@ -2,470 +2,370 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Осуохай Бит — Якутский музыкальный конструктор</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Осуохай Бит — Якутский Игровой Портал</title>
 <style>
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0;
-    background: radial-gradient(circle at center bottom, #1b2845 0%, #090d16 80%);
+    background: #05080f;
     color: #fff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    padding: 20px;
+    padding: 20px 15px 40px;
+    position: relative;
     overflow-x: hidden;
   }
-  header { text-align: center; }
-  h1 { margin: 0; font-size: 28px; letter-spacing: 2px; color: #ffbe55; text-shadow: 0 0 15px rgba(255,190,85,0.4); }
-  p.subtitle { margin: 5px 0 0; font-size: 14px; color: #a0b2c6; }
 
-  .stage {
-    position: relative;
+  /* 🌌 Северное сияние */
+  .sky {
+    position: fixed; inset: 0; z-index: -3;
+    background: linear-gradient(180deg, #0a0e1a 0%, #0f172a 40%, #1a1f3a 70%, #05080f 100%);
+  }
+  .aurora {
+    position: fixed; inset: -20%; z-index: -2;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(80, 200, 180, 0.28), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 80% 5%, rgba(140, 100, 220, 0.25), transparent 60%),
+      radial-gradient(ellipse 70% 40% at 50% 20%, rgba(80, 150, 200, 0.20), transparent 65%);
+    filter: blur(30px);
+    animation: auroraShift 20s ease-in-out infinite alternate;
+  }
+  @keyframes auroraShift {
+    0%   { transform: translateX(-5%) translateY(0) scale(1); opacity: 0.8; }
+    50%  { transform: translateX(3%)  translateY(-3%) scale(1.05); opacity: 1; }
+    100% { transform: translateX(5%)  translateY(2%) scale(1); opacity: 0.9; }
+  }
+
+  /* ⭐ Звёзды */
+  .stars {
+    position: fixed; inset: 0; z-index: -1;
+    background-image:
+      radial-gradient(1px 1px at 15% 25%, #fff, transparent),
+      radial-gradient(1px 1px at 42% 12%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 68% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 85% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 45%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 55% 55%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 60%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 45%, #fff, transparent),
+      radial-gradient(1px 1px at 10% 65%, #fff, transparent),
+      radial-gradient(1px 1px at 25% 8%, #fff, transparent);
+    opacity: 0.6;
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0%   { opacity: 0.4; }
+    100% { opacity: 0.85; }
+  }
+
+  /* 🌳 Аал Луук Мас — Мировое Древо */
+  .tree-wrap {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 55vh;
+    z-index: -1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .tree-wrap svg {
     width: 100%;
-    max-width: 760px;
-    height: 400px;
-    margin: 10px 0;
+    max-width: 900px;
+    height: 100%;
+    filter: drop-shadow(0 -2px 20px rgba(255, 190, 85, 0.12));
   }
 
-  /* Персонажи полукругом */
-  .char-slot {
-    position: absolute;
-    width: 105px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transform: translate(-50%, -50%);
-    transition: transform 0.2s;
-  }
-
-  /* Позиции дугой (полукругом) */
-  .pos-0 { left: 10%; top: 72%; }
-  .pos-1 { left: 22%; top: 42%; }
-  .pos-2 { left: 39%; top: 23%; }
-  .pos-3 { left: 61%; top: 23%; }
-  .pos-4 { left: 78%; top: 42%; }
-  .pos-5 { left: 90%; top: 72%; }
-
-  .avatar {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    background: #1e293b;
-    border: 3px solid #475569;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 36px;
-    cursor: pointer;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-    transition: all 0.2s ease;
+  /* Контент */
+  .content {
     position: relative;
-  }
-
-  .char-slot.active .avatar {
-    border-color: #ffbe55;
-    background: #2d3e59;
-    box-shadow: 0 0 25px rgba(255, 190, 85, 0.6);
-    animation: dance 0.52s infinite alternate ease-in-out;
-  }
-
-  .char-slot.recording .avatar {
-    border-color: #ef4444;
-    box-shadow: 0 0 25px rgba(239, 68, 68, 0.9);
-    animation: pulse 0.4s infinite alternate;
-  }
-
-  @keyframes dance {
-    0% { transform: translateY(0) scale(1); }
-    100% { transform: translateY(-10px) scale(1.06); }
-  }
-  @keyframes pulse {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.1); }
-  }
-
-  .label {
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: bold;
-    text-align: center;
-    background: rgba(0,0,0,0.5);
-    padding: 3px 8px;
-    border-radius: 10px;
-  }
-
-  .mic-controls {
-    display: flex;
-    gap: 5px;
-    margin-top: 5px;
-  }
-  .btn-mini {
-    background: #334155;
-    border: 1px solid #64748b;
-    color: #fff;
-    border-radius: 6px;
-    padding: 3px 7px;
-    font-size: 11px;
-    cursor: pointer;
-  }
-  .btn-mini:hover { background: #475569; }
-  .btn-mini.rec { background: #b91c1c; border-color: #f87171; }
-
-  /* Костер в центре */
-  .fire-center {
-    position: absolute;
-    left: 50%;
-    top: 76%;
-    transform: translate(-50%, -50%);
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    cursor: pointer;
-  }
-  .fire-circle {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #ff7b00 0%, #992600 70%, #2a0a00 100%);
-    border: 3px solid #ffae42;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 44px;
-    box-shadow: 0 0 35px rgba(255, 115, 0, 0.5);
-    transition: 0.3s;
-  }
-  .fire-center.active .fire-circle {
-    box-shadow: 0 0 55px rgba(255, 150, 0, 0.95);
-    animation: dance 0.3s infinite alternate;
   }
 
-  .controls-bar {
-    display: flex;
-    gap: 15px;
-    margin-bottom: 10px;
+  /* 💠 Якутский орнамент */
+  .ornament {
+    display: flex; gap: 6px;
+    margin: 8px 0 14px;
     align-items: center;
   }
-  button.main-btn {
+  .ornament span {
+    width: 8px; height: 8px;
     background: #ffbe55;
-    color: #0f172a;
-    border: none;
-    padding: 10px 20px;
-    font-size: 15px;
-    font-weight: bold;
-    border-radius: 12px;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(255,190,85,0.3);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(255, 190, 85, 0.6);
   }
-  button.main-btn:hover { background: #ffd080; }
-  #status { font-size: 14px; color: #ffbe55; min-height: 20px; text-align: center; }
+  .ornament::before, .ornament::after {
+    content: '';
+    width: 40px; height: 1.5px;
+    background: linear-gradient(90deg, transparent, #ffbe55, transparent);
+  }
+
+  h1 {
+    margin: 5px 0 4px;
+    font-size: 28px;
+    color: #ffd88a;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(255,190,85,0.5), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 1px;
+    font-weight: 800;
+  }
+  p.sub {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #cbd5e1;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  /* 💎 Стеклянные карточки */
+  .card {
+    background: rgba(20, 28, 45, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255, 190, 85, 0.35);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,190,85,0.5), transparent);
+  }
+  .card:active {
+    transform: scale(0.97);
+    border-color: #ffbe55;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6), 0 0 20px rgba(255,190,85,0.25);
+  }
+  .card-icon {
+    width: 54px; height: 54px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 190, 85, 0.35), rgba(255, 190, 85, 0.1));
+    border: 1px solid rgba(255, 190, 85, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+    box-shadow: inset 0 0 12px rgba(255,190,85,0.2);
+  }
+  .card-title { font-size: 17px; font-weight: bold; color: #ffd88a; margin-bottom: 3px; }
+  .card-desc  { font-size: 12px; color: #cbd5e1; line-height: 1.3; }
+
+  /* 👑 VIP */
+  .vip-banner {
+    margin-top: 22px;
+    width: 100%;
+    background: linear-gradient(135deg, rgba(180, 83, 9, 0.92), rgba(217, 119, 6, 0.92));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 220, 150, 0.4);
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(217, 119, 6, 0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .vip-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  }
+  .vip-btn {
+    margin-top: 8px;
+    background: #fff; color: #78350f;
+    border: none; padding: 8px 18px;
+    font-size: 13px; font-weight: bold;
+    border-radius: 10px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+  }
+  .vip-btn:active { transform: scale(0.95); }
+
+  .footer-note {
+    margin-top: 20px;
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>🔥 ОСУОХАЙ БИТ</h1>
-  <p class="subtitle">Нажимай на костер и персонажей, чтобы включить звук. Нажми 🎤 чтобы записать свой голос!</p>
-</header>
+  <!-- Фон -->
+  <div class="sky"></div>
+  <div class="aurora"></div>
+  <div class="stars"></div>
 
-<div id="status">Нажми на любой элемент, чтобы запустить ритм</div>
+  <!-- Аал Луук Мас -->
+  <div class="tree-wrap">
+    <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="treeGrad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%"   stop-color="#0a0e1a" stop-opacity="1"/>
+          <stop offset="60%"  stop-color="#0f172a" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#1e293b" stop-opacity="0.85"/>
+        </linearGradient>
+      </defs>
 
-<div class="stage">
-  <!-- 3 встроенных инструмента -->
-  <div class="char-slot pos-0" id="slot-0">
-    <div class="avatar" onclick="toggleSlot(0)">🥁</div>
-    <div class="label">Бубен</div>
+      <!-- земля -->
+      <ellipse cx="400" cy="500" rx="450" ry="60" fill="url(#treeGrad)"/>
+
+      <!-- ствол -->
+      <path d="M 400 500 Q 395 400 400 300 Q 402 250 400 200 L 400 180"
+            stroke="url(#treeGrad)" stroke-width="18" fill="none" stroke-linecap="round"/>
+
+      <!-- левые ветви -->
+      <path d="M 400 320 Q 340 280 280 250 Q 240 230 200 210"
+            stroke="url(#treeGrad)" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M 320 285 Q 290 250 260 220 Q 240 200 220 180"
+            stroke="url(#treeGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M 300 270 Q 270 240 240 230 Q 210 225 180 240"
+            stroke="url(#treeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M 250 235 Q 220 210 190 195"
+            stroke="url(#treeGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+      <!-- правые ветви -->
+      <path d="M 400 320 Q 460 280 520 250 Q 560 230 600 210"
+            stroke="url(#treeGrad)" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M 480 285 Q 510 250 540 220 Q 560 200 580 180"
+            stroke="url(#treeGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M 500 270 Q 530 240 560 230 Q 590 225 620 240"
+            stroke="url(#treeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M 550 235 Q 580 210 610 195"
+            stroke="url(#treeGrad)" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+      <!-- верхние ветви -->
+      <path d="M 400 200 Q 360 170 320 150 Q 290 140 260 145"
+            stroke="url(#treeGrad)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M 400 200 Q 440 170 480 150 Q 510 140 540 145"
+            stroke="url(#treeGrad)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M 400 180 Q 400 130 400 90"
+            stroke="url(#treeGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M 400 140 Q 370 110 340 95"
+            stroke="url(#treeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M 400 140 Q 430 110 460 95"
+            stroke="url(#treeGrad)" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+      <!-- листья -->
+      <g fill="#1e293b" opacity="0.9">
+        <circle cx="200" cy="210" r="4"/>
+        <circle cx="180" cy="240" r="3"/>
+        <circle cx="220" cy="180" r="3.5"/>
+        <circle cx="260" cy="145" r="3"/>
+        <circle cx="320" cy="150" r="3.5"/>
+        <circle cx="260" cy="220" r="3"/>
+        <circle cx="600" cy="210" r="4"/>
+        <circle cx="620" cy="240" r="3"/>
+        <circle cx="580" cy="180" r="3.5"/>
+        <circle cx="540" cy="145" r="3"/>
+        <circle cx="480" cy="150" r="3.5"/>
+        <circle cx="540" cy="220" r="3"/>
+        <circle cx="340" cy="95"  r="3"/>
+        <circle cx="460" cy="95"  r="3"/>
+        <circle cx="400" cy="90"  r="3.5"/>
+      </g>
+
+      <!-- светящиеся листья -->
+      <g fill="#ffbe55" opacity="0.6">
+        <circle cx="220" cy="180" r="2"/>
+        <circle cx="320" cy="150" r="2"/>
+        <circle cx="480" cy="150" r="2"/>
+        <circle cx="580" cy="180" r="2"/>
+        <circle cx="400" cy="90"  r="2.5"/>
+        <circle cx="260" cy="220" r="1.8"/>
+        <circle cx="540" cy="220" r="1.8"/>
+      </g>
+    </svg>
   </div>
 
-  <div class="char-slot pos-1" id="slot-1">
-    <div class="avatar" onclick="toggleSlot(1)">🪘</div>
-    <div class="label">Барабаны</div>
-  </div>
+  <!-- Контент -->
+  <div class="content">
+    <h1>🔥 ЭТНО-ПОРТАЛ ЯКУТИИ</h1>
+    <div class="ornament"><span></span></div>
+    <p class="sub">Выбери игру, музыку или творчество</p>
 
-  <div class="char-slot pos-2" id="slot-2">
-    <div class="avatar" onclick="toggleSlot(2)">🎶</div>
-    <div class="label">Хомус</div>
-  </div>
+    <div class="grid">
+      <div class="card" onclick="location.href='osuohai.html'">
+        <div class="card-icon">🎶</div>
+        <div>
+          <div class="card-title">Осуохай Бит</div>
+          <div class="card-desc">Собирай треки у костра, тяни персонажей и следи за их характером!</div>
+        </div>
+      </div>
 
-  <!-- 3 персонажа для записи с микрофона -->
-  <div class="char-slot pos-3" id="slot-3">
-    <div class="avatar" onclick="toggleSlot(3)">🧥</div>
-    <div class="label">Голос 1</div>
-    <div class="mic-controls">
-      <button class="btn-mini rec" onclick="recordVoice(3)">🎤 Запись</button>
+      <div class="card" onclick="location.href='obby.html'">
+        <div class="card-icon">🏃</div>
+        <div>
+          <div class="card-title">Игры Боотуров</div>
+          <div class="card-desc">Гонка через препятствия на 3, 6 или 9 игроков. Попади в Топ-3!</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="location.href='mas.html'">
+        <div class="card-icon">🪵</div>
+        <div>
+          <div class="card-title">Мас-рестлинг</div>
+          <div class="card-desc">Быстрый тап-баттл 1 на 1 с другом или против бота-боотура.</div>
+        </div>
+      </div>
+
+      <div class="card" onclick="location.href='paint.html'">
+        <div class="card-icon">🎨</div>
+        <div>
+          <div class="card-title">Узоры Севера</div>
+          <div class="card-desc">Раскраска по номерам или преврати своё селфи в картину!</div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="char-slot pos-4" id="slot-4">
-    <div class="avatar" onclick="toggleSlot(4)">🧣</div>
-    <div class="label">Голос 2</div>
-    <div class="mic-controls">
-      <button class="btn-mini rec" onclick="recordVoice(4)">🎤 Запись</button>
+    <div class="vip-banner">
+      <div style="font-weight:bold; font-size:15px;">👑 VIP-пропуск Ысыаха (199 ₽)</div>
+      <div style="font-size:12px; opacity:0.9; margin-top:2px;">Открывает всех редких героев, костюмы и картины без рекламы</div>
+      <button class="vip-btn" id="vip-status-btn" onclick="toggleTestVip()">Тест: Включить VIP</button>
     </div>
-  </div>
 
-  <div class="char-slot pos-5" id="slot-5">
-    <div class="avatar" onclick="toggleSlot(5)">❄️</div>
-    <div class="label">Голос 3</div>
-    <div class="mic-controls">
-      <button class="btn-mini rec" onclick="recordVoice(5)">🎤 Запись</button>
-    </div>
+    <div class="footer-note">Сахалыы оонньуу</div>
   </div>
-
-  <!-- Костер в центре -->
-  <div class="fire-center" id="fire-btn" onclick="toggleFire()">
-    <div class="fire-circle">🔥</div>
-    <div class="label">Костер (Уот)</div>
-  </div>
-</div>
-
-<div class="controls-bar">
-  <button class="main-btn" onclick="stopAll()">⏹ Остановить всех</button>
-</div>
 
 <script>
-  let audioCtx = null;
-  let isPlaying = false;
-  let step = 0;
-  let timer = null;
-  const BPM = 115;
-  const stepTime = (60 / BPM / 2) * 1000; // 8-е доли
-
-  const activeSlots = [false, false, false, false, false, false];
-  const voiceBuffers = [null, null, null, null, null, null];
-  const voiceSources = [null, null, null, null, null, null];
-  let fireActive = false;
-  let fireNode = null;
-  let reverbNode = null;
-
-  function initAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      createReverb();
-    }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    if (!isPlaying) {
-      isPlaying = true;
-      timer = setInterval(tick, stepTime);
-    }
+  function updateVipBtn() {
+    const isVip = localStorage.getItem('yakut_vip') === 'true';
+    document.getElementById('vip-status-btn').innerText =
+      isVip ? '✅ VIP Активен (Нажми чтобы выкл)' : '👑 Тест: Включить VIP (199 ₽)';
   }
-
-  // Создаем эффект пространства (эхо долины)
-  function createReverb() {
-    const length = audioCtx.sampleRate * 1.5;
-    const impulse = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const channel = impulse.getChannelData(c);
-      for (let i = 0; i < length; i++) {
-        channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.5);
-      }
-    }
-    reverbNode = audioCtx.createConvolver();
-    reverbNode.buffer = impulse;
-    const wetGain = audioCtx.createGain();
-    wetGain.gain.value = 0.35;
-    reverbNode.connect(wetGain);
-    wetGain.connect(audioCtx.destination);
+  function toggleTestVip() {
+    const cur = localStorage.getItem('yakut_vip') === 'true';
+    localStorage.setItem('yakut_vip', !cur);
+    updateVipBtn();
   }
-
-  // Звук костра (треск)
-  function toggleFire() {
-    initAudio();
-    fireActive = !fireActive;
-    document.getElementById('fire-btn').classList.toggle('active', fireActive);
-    if (fireActive) {
-      const bufferSize = audioCtx.sampleRate * 2;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.03;
-      }
-      fireNode = audioCtx.createBufferSource();
-      fireNode.buffer = buffer;
-      fireNode.loop = true;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1000;
-
-      fireNode.connect(filter);
-      filter.connect(audioCtx.destination);
-      fireNode.start();
-    } else if (fireNode) {
-      fireNode.stop();
-      fireNode = null;
-    }
-  }
-
-  function toggleSlot(index) {
-    initAudio();
-    if (index >= 3 && !voiceBuffers[index]) {
-      setStatus('Сначала нажми «🎤 Запись» под этим персонажем!');
-      return;
-    }
-    activeSlots[index] = !activeSlots[index];
-    document.getElementById('slot-' + index).classList.toggle('active', activeSlots[index]);
-    if (!activeSlots[index] && voiceSources[index]) {
-      try { voiceSources[index].stop(); } catch(e) {}
-      voiceSources[index] = null;
-    }
-  }
-
-  // Генератор шаманского бубна
-  function playShamanDrum() {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(110, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(42, audioCtx.currentTime + 0.35);
-
-    gain.gain.setValueAtTime(0.9, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    gain.connect(reverbNode);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.45);
-  }
-
-  // Генератор барабанов (перкуссия)
-  function playPercussion(isSnare) {
-    const bufferSize = audioCtx.sampleRate * 0.15;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-    const noise = audioCtx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = isSnare ? 'bandpass' : 'highpass';
-    filter.frequency.value = isSnare ? 1200 : 6000;
-
-    const gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(isSnare ? 0.4 : 0.15, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (isSnare ? 0.15 : 0.06));
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    noise.start();
-  }
-
-  // Синтезатор Хомуса (варгана)
-  function playKhomus(stepIndex) {
-    const notes = [110, 110, 165, 110, 146.8, 165, 196, 165]; // Ля-минор пентатоника
-    const freq = notes[stepIndex % notes.length];
-
-    const osc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(110, audioCtx.currentTime); // Основной тон бурдона
-
-    filter.type = 'bandpass';
-    filter.Q.value = 14; // Резонанс варгана
-    filter.frequency.setValueAtTime(freq * 4, audioCtx.currentTime);
-    filter.frequency.exponentialRampToValueAtTime(freq * 6, audioCtx.currentTime + 0.15);
-
-    gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.22);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
-    gain.connect(reverbNode);
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.23);
-  }
-
-  // Главный ритм-движок (каждый такт)
-  function tick() {
-    const s = step % 8;
-
-    // 0: Шаманский бубен
-    if (activeSlots[0] && (s === 0 || s === 3 || s === 4)) playShamanDrum();
-
-    // 1: Барабаны
-    if (activeSlots[1]) {
-      if (s === 2 || s === 6) playPercussion(true);
-      else playPercussion(false);
-    }
-
-    // 2: Хомус
-    if (activeSlots[2]) playKhomus(s);
-
-    // 3, 4, 5: Записанные голоса (запуск строго в начале цикла из 8 долей)
-    if (s === 0) {
-      for (let i = 3; i <= 5; i++) {
-        if (activeSlots[i] && voiceBuffers[i]) {
-          if (voiceSources[i]) { try { voiceSources[i].stop(); } catch(e) {} }
-          const src = audioCtx.createBufferSource();
-          src.buffer = voiceBuffers[i];
-          src.connect(audioCtx.destination);
-          src.connect(reverbNode); // Добавляем красивое эхо!
-          src.start();
-          voiceSources[i] = src;
-        }
-      }
-    }
-
-    step++;
-  }
-
-  // Запись голоса с микрофона
-  async function recordVoice(index) {
-    initAudio();
-    const slotEl = document.getElementById('slot-' + index);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      const chunks = [];
-
-      slotEl.classList.add('recording');
-      setStatus('🔴 Идет запись (2 секунды)... Издай звук в такт!');
-
-      mediaRecorder.ondataavailable = e => chunks.push(e.data);
-      mediaRecorder.onstop = async () => {
-        slotEl.classList.remove('recording');
-        stream.getTracks().forEach(track => track.stop());
-        const blob = new Blob(chunks);
-        const arrayBuffer = await blob.arrayBuffer();
-        voiceBuffers[index] = await audioCtx.decodeAudioData(arrayBuffer);
-        activeSlots[index] = true;
-        slotEl.classList.add('active');
-        setStatus('✅ Записано! Персонаж вступил в хоровод.');
-      };
-
-      mediaRecorder.start();
-      const loopDuration = stepTime * 8; // Ровно 1 музыкальный квадрат
-      setTimeout(() => mediaRecorder.stop(), loopDuration);
-
-    } catch (err) {
-      setStatus('⚠️ Нет доступа к микрофону. Разреши доступ в браузере.');
-    }
-  }
-
-  function stopAll() {
-    for (let i = 0; i < 6; i++) {
-      activeSlots[i] = false;
-      document.getElementById('slot-' + i).classList.remove('active');
-      if (voiceSources[i]) { try { voiceSources[i].stop(); } catch(e) {} }
-    }
-    if (fireActive) toggleFire();
-    setStatus('Тишина у костра.');
-  }
-
-  function setStatus(text) {
-    document.getElementById('status').innerText = text;
-  }
+  updateVipBtn();
 </script>
 </body>
 </html>

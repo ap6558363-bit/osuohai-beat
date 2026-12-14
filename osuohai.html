@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Осуохай Бит</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at center 58%, #1e293b 0%, #0f172a 70%, #05080f 100%);
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 14px;
+    overflow: hidden;
+    transition: background 0.8s;
+  }
+  body.summer { background: radial-gradient(circle at center 58%, #14532d 0%, #064e3b 65%, #022c22 100%); }
+  
+  #bg-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+  header { text-align: center; z-index: 10; width: 100%; margin-top: 10px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 17px; color: #ffbe55; text-shadow: 0 0 10px rgba(255,190,85,0.5); }
+
+  .pill-btn {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid #ffbe55; color: #ffbe55;
+    font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 10px; cursor: pointer;
+  }
+
+  .pack-tabs {
+    display: flex; justify-content: center; gap: 5px; margin-top: 6px;
+    background: rgba(15, 23, 42, 0.85); padding: 4px; border-radius: 12px;
+    border: 1px solid rgba(255, 190, 85, 0.3);
+  }
+  .tab-btn {
+    background: transparent; color: #94a3b8; border: none;
+    padding: 5px 10px; font-size: 11px; font-weight: bold; border-radius: 8px; cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab-btn.active { background: #ffbe55; color: #0f172a; }
+
+  #status { font-size: 11px; color: #ffbe55; margin-top: 4px; text-align: center; min-height: 15px; z-index: 10; }
+
+  .meadow { position: relative; width: 100%; max-width: 600px; height: 420px; touch-action: none; z-index: 5; }
+  
+  .dance-ring {
+    position: absolute; left: 50%; top: 52%; width: 235px; height: 185px;
+    transform: translate(-50%, -50%); border: 2px dashed rgba(255, 190, 85, 0.25);
+    border-radius: 50%; pointer-events: none;
+  }
+  .dance-ring.active {
+    border-color: rgba(255, 190, 85, 0.55); animation: ringSpin 9s linear infinite;
+  }
+  .dance-ring.active.reverse { animation-direction: reverse; }
+  @keyframes ringSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  .center-hub { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; z-index: 6; }
+  .fire-circle {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle, #ff8800 0%, #992600 70%, #2a0a00 100%);
+    border: 2px solid #ffae42; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; box-shadow: 0 0 22px rgba(255, 115, 0, 0.4); cursor: pointer;
+    transition: box-shadow 0.3s;
+  }
+  .fire-circle.active { box-shadow: 0 0 50px rgba(255, 160, 0, 1); animation: fireFlicker 0.28s infinite alternate; }
+  .choroon-btn {
+    width: 38px; height: 38px; border-radius: 50%; background: rgba(120, 53, 15, 0.9);
+    border: 1.5px solid #fbbf24; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer;
+  }
+  @keyframes fireFlicker { 0% { transform: scale(1); } 100% { transform: scale(1.09); } }
+
+  .char-unit {
+    position: absolute; width: 68px; display: flex; flex-direction: column; align-items: center;
+    transform: translate(-50%, -50%);
+    transition: left 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
+    cursor: pointer; z-index: 6;
+  }
+  .char-unit.orbiting { transition: opacity 0.25s; }
+  .char-unit.hidden-pack { display: none; }
+  .char-unit.outside { opacity: 0.78; filter: grayscale(30%); }
+  .char-unit.inside  { opacity: 1; filter: grayscale(0%); z-index: 8; }
+
+  .char-unit.leader::after {
+    content: '👑'; position: absolute; top: -18px; font-size: 16px;
+    filter: drop-shadow(0 0 4px rgba(255,190,85,0.8));
+    animation: crownBob 1s ease-in-out infinite alternate; pointer-events: none;
+  }
+  @keyframes crownBob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+
+  .sprite-wrap {
+    width: 62px; height: 74px; display: flex; align-items: center; justify-content: center;
+    position: relative; transform-origin: bottom center;
+  }
+
+  .char-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.6)); pointer-events: none; }
+  .fallback-box {
+    width: 44px; height: 50px; border-radius: 14px;
+    background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    border: 2px solid #64748b; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+  }
+  .char-unit.inside .fallback-box { border-color: #ffbe55; box-shadow: 0 0 15px rgba(255, 190, 85, 0.65); }
+
+  /* Анимация танца */
+  .char-unit.inside .sprite-wrap { animation: osuohaiStep var(--dance-speed, 0.52s) infinite alternate ease-in-out; }
+  .char-unit.mood-angry .sprite-wrap { animation: shakeAngry 0.16s infinite !important; filter: drop-shadow(0 0 10px #ef4444); }
+  .char-unit.mood-sad .sprite-wrap { transform: scaleY(0.82) translateY(6px) !important; animation: none !important; filter: drop-shadow(0 0 10px #38bdf8); }
+  .char-unit.mood-hm .sprite-wrap { transform: rotate(-18deg) scaleX(0.85) !important; animation: none !important; filter: drop-shadow(0 0 10px #a855f7); }
+
+  /* Анимация ТОПОТА (рывок вниз) */
+  .char-unit.stomping .sprite-wrap {
+    animation: stompAnim 0.2s cubic-bezier(0.1, 0.8, 0.3, 1) !important;
+  }
+  @keyframes stompAnim {
+    0% { transform: scaleY(0.7) scaleX(1.3) translateY(10px); }
+    100% { transform: scaleY(1) scaleX(1) translateY(0); }
+  }
+
+  .pattern { width: 22px; height: 3px; background: repeating-linear-gradient(90deg, #ffbe55 0 4px, transparent 4px 8px); margin-top: 3px; border-radius: 2px; }
+  .num-head { font-size: 18px; font-weight: 800; color: #fff; line-height: 1; }
+  .vol-tag { position: absolute; top: -16px; background: #ffbe55; color: #0f172a; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; display: none; z-index: 15; }
+  .char-unit.dragging .vol-tag { display: block; }
+
+  @keyframes osuohaiStep { 0% { transform: translateY(0) rotate(-3deg) scaleY(var(--stretch, 1)); } 100% { transform: translateY(-6px) rotate(3deg) scaleY(var(--stretch, 1)); } }
+  @keyframes shakeAngry { 0% { transform: translateX(-2px); } 100% { transform: translateX(2px); } }
+
+  .controls-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; z-index: 10; margin-bottom: 10px; }
+  button.main-btn { background: #ffbe55; color: #0f172a; border: none; padding: 10px 16px; font-size: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 0 #b45309; }
+  button.main-btn:active { transform: translateY(4px); box-shadow: none; }
+  button.sec-btn { background: #1e293b; color: #ffbe55; border: 1px solid #ffbe55; padding: 10px 16px; font-size: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+  button.sec-btn:active { transform: scale(0.95); }
+
+  .algys-modal { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 30; }
+  .algys-modal.hidden { display: none; }
+  .algys-card { background: #1e293b; border: 2px solid #ffbe55; border-radius: 16px; padding: 20px; max-width: 340px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<header>
+  <div class="top-row">
+    <button class="pill-btn" onclick="location.href='index.html'">🏠 Меню</button>
+    <h1>🔥 ОСУОХАЙ БИТ</h1>
+    <button class="pill-btn" id="weather-btn" onclick="toggleWeather()">❄️ -50°C</button>
+  </div>
+  <div class="pack-tabs">
+    <button class="tab-btn active" id="tab-0" onclick="switchPack(0)">1 — 9</button>
+    <button class="tab-btn" id="tab-1" onclick="switchPack(1)">10 — 17</button>
+    <button class="tab-btn" id="tab-2" onclick="switchPack(2)">🐾 Звери</button>
+    <button class="tab-btn" id="tab-3" onclick="switchPack(3)">🎸 Музыка</button>
+  </div>
+  <div id="status">Нажми на персонажа — он зайдет в круг и запоет!</div>
+</header>
+
+<div class="meadow" id="meadow">
+  <div class="dance-ring" id="dance-ring"></div>
+  <div class="center-hub">
+    <div class="fire-circle" id="fire-btn" onclick="toggleFire()">🔥</div>
+    <div class="choroon-btn" onclick="drinkKumys()" title="Кумыс">🥛</div>
+  </div>
+</div>
+
+<div class="controls-bar">
+  <button class="main-btn" onclick="clapHands()">👏 Аплодисменты</button>
+  <button class="sec-btn" onclick="stopAll()">⏹ Стоп</button>
+  <button class="sec-btn" onclick="showAlgys()">✨ Алгыс</button>
+</div>
+
+<div class="algys-modal hidden" id="algys-modal" onclick="this.classList.add('hidden')">
+  <div class="algys-card" onclick="event.stopPropagation()">
+    <h3 style="color:#ffbe55; margin-top:0;">✨ Алгыс дня</h3>
+    <p id="algys-text" style="font-size:14px; line-height:1.5; color:#cbd5e1;"></p>
+    <button class="main-btn" onclick="document.getElementById('algys-modal').classList.add('hidden')">Уруй-Айхал! 🙏</button>
+  </div>
+</div>
+
+<script>
+  let running = true;
+  let audioCtx = null;
+  let fireActive = false, fireNode = null;
+  let isSummer = false;
+
+  // ─── ФОНОВЫЕ ЭФФЕКТЫ ───
+  const bgCanvas = document.getElementById('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bw, bh;
+  function resizeBg() { bw = bgCanvas.width = innerWidth; bh = bgCanvas.height = innerHeight; }
+  addEventListener('resize', resizeBg); resizeBg();
+
+  let bgStars = [];
+  for(let i=0; i<50; i++) bgStars.push({ x: Math.random()*bw, y: Math.random()*bh*0.8, s: Math.random()*2+0.5, p: Math.random()*Math.PI*2 });
+
+  function drawBg() {
+    bgCtx.clearRect(0, 0, bw, bh);
+    
+    bgCtx.fillStyle = 'rgba(255,255,255,0.7)';
+    bgStars.forEach(s => {
+      let alpha = Math.abs(Math.sin(Date.now()/1000 + s.p)) * 0.6 + 0.2;
+      bgCtx.globalAlpha = alpha;
+      bgCtx.fillRect(s.x, s.y, s.s, s.s);
+    });
+    bgCtx.globalAlpha = 1;
+
+    let time = Date.now() / 3000;
+    bgCtx.fillStyle = 'rgba(16, 185, 129, 0.1)';
+    bgCtx.beginPath(); bgCtx.moveTo(0, bh);
+    for(let x=0; x<=bw; x+=50) {
+      let y = bh * 0.4 + Math.sin(x*0.005 + time) * 100 - 100;
+      bgCtx.lineTo(x, y);
+    }
+    bgCtx.lineTo(bw, bh); bgCtx.fill();
+
+    bgCtx.fillStyle = 'rgba(139, 92, 246, 0.08)';
+    bgCtx.beginPath(); bgCtx.moveTo(0, bh);
+    for(let x=0; x<=bw; x+=50) {
+      let y = bh * 0.3 + Math.cos(x*0.003 - time*1.5) * 80 - 50;
+      bgCtx.lineTo(x, y);
+    }
+    bgCtx.lineTo(bw, bh); bgCtx.fill();
+
+    requestAnimationFrame(drawBg);
+  }
+  drawBg();
+
+  // ─── ОСНОВНАЯ ЛОГИКА ───
+  const moods = ['angry', 'sad', 'hm'];
+  const nums = [1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17];
+  
+  const characters = nums.map((n, idx) => ({
+    id: String(n), label: String(n), file: `${n}.mp3`, synth: null,
+    pack: idx < 9 ? 0 : 1, personality: moods[idx % 3]
+  }));
+
+  const extraChars = [
+    { id: 'dog', label: '🐶', file: null, synth: 'dog', pack: 2, personality: 'angry' },
+    { id: 'cat', label: '🐱', file: null, synth: 'cat', pack: 2, personality: 'hm' },
+    { id: 'horse', label: '🐴', file: null, synth: 'horse', pack: 2, personality: 'sad' },
+    { id: 'wolf', label: '🐺', file: null, synth: 'wolf', pack: 2, personality: 'angry' },
+    { id: 'car', label: '🚗', file: null, synth: 'car', pack: 2, personality: 'hm' },
+    { id: 'ukulele', label: '🎸', file: null, synth: 'ukulele', pack: 3, personality: 'sad' },
+    { id: 'palochki', label: '🥢', file: null, synth: 'palochki', pack: 3, personality: 'hm' },
+    { id: 'khomus', label: '🎶', file: null, synth: 'khomus', pack: 3, personality: 'sad' },
+    { id: 'beatbox', label: '😎', file: null, synth: 'beatbox', pack: 3, personality: 'angry' },
+    { id: 'bells', label: '🔔', file: null, synth: 'bells', pack: 3, personality: 'hm' }
+  ];
+  characters.push(...extraChars);
+
+  const total = characters.length;
+  const activeSlots = new Array(total).fill(false);
+  const volumes = new Array(total).fill(0.85);
+  const audioEls = new Array(total).fill(null);
+  const angryTimers = new Array(total).fill(null);
+  const clickCounts = new Array(total).fill(0);
+  const lastClickTime = new Array(total).fill(0);
+  const hasSprite = new Array(total).fill(false);
+  
+  let currentPack = 0, stepIndex = 0, mouthOpen = false;
+  let fireParticles = [];
+  
+  const BPM = 115;
+  const BEAT_MS = 60000 / BPM;
+  let lastStompTime = 0;
+
+  const algysList = [
+    "Күн курдук күлүмүрдүү сырыт! — Сияй ярко, как солнце!",
+    "Санаабытыҥ сатаннын, толкуйдаабытыҥ туоллун! — Пусть задуманное исполнится!",
+    "Үтүө санааҥ бэйэҕэр үс төгүл эргийэн кэллин! — Пусть добро вернётся втройне!"
+  ];
+
+  const meadow = document.getElementById('meadow');
+  const danceRing = document.getElementById('dance-ring');
+
+  characters.forEach((ch, i) => {
+    const packList = characters.filter(c => c.pack === ch.pack);
+    const posInPack = packList.indexOf(ch);
+    const denom = Math.max(packList.length - 1, 1);
+    const angleDeg = -150 + (posInPack * (300 / denom));
+    const rad = (angleDeg - 90) * (Math.PI / 180);
+    ch.baseAngle = rad;
+    ch.outX = 50 + 42 * Math.cos(rad); ch.outY = 52 + 41 * Math.sin(rad);
+    ch.inX  = 50 + 21 * Math.cos(rad); ch.inY  = 52 + 21 * 0.82 * Math.sin(rad);
+
+    if (ch.file) {
+      const audio = new Audio(ch.file);
+      audio.loop = true; audio.preload = 'auto';
+      audioEls[i] = audio;
+    }
+
+    const el = document.createElement('div');
+    el.className = 'char-unit outside' + (ch.pack !== 0 ? ' hidden-pack' : '');
+    el.id = 'unit-' + i;
+    el.style.left = ch.outX + '%'; el.style.top = ch.outY + '%';
+    el.innerHTML = `
+      <div class="vol-tag" id="vol-${i}">85%</div>
+      <div class="sprite-wrap" id="wrap-${i}">
+        <img class="char-img" id="img-${i}" src="${ch.id}_idle.png"
+             onload="hasSprite[${i}]=true; document.getElementById('fb-${i}').style.display='none';"
+             onerror="this.style.display='none';">
+        <div class="fallback-box" id="fb-${i}">
+          <div class="num-head" id="head-${i}">${ch.label}</div>
+          <div class="pattern"></div>
+        </div>
+      </div>
+    `;
+    meadow.appendChild(el);
+    setupInteractions(el, i);
+  });
+
+  // 🌀 ХОРОВОД И ТОПОТ
+  let orbitPhase = 0, orbitDir = 1, lastFrame = performance.now(), lastReverse = performance.now();
+  const ORBIT_SPEED = 0.42, ORBIT_RADIUS = 21, REVERSE_MS = 7000;
+
+  function orbitLoop() {
+    const now = performance.now();
+    const dt  = Math.min(now - lastFrame, 100);
+    lastFrame = now;
+
+    orbitPhase += orbitDir * ORBIT_SPEED * (dt / 1000);
+
+    if (now - lastReverse > REVERSE_MS) {
+      orbitDir *= -1;
+      lastReverse = now;
+      danceRing.classList.toggle('reverse', orbitDir < 0);
+      if(orbitDir > 0) setStatus('🔄 Хоровод идёт по солнцу!');
+      else setStatus('↩️ Хоровод идёт против солнца!');
+    }
+
+    if (now - lastStompTime > BEAT_MS) {
+      lastStompTime = now;
+      const activeCount = activeSlots.filter(x => x).length;
+      if (activeCount > 0) {
+        doStomp();
+      }
+    }
+
+    let hasActive = false;
+
+    characters.forEach((ch, i) => {
+      if (!activeSlots[i]) return;
+      hasActive = true;
+      const el = document.getElementById('unit-' + i);
+      if (!el || el.classList.contains('dragging')) return;
+
+      const angle  = ch.baseAngle + orbitPhase;
+      const wobble = Math.sin(now / 380 + i) * 1.1;
+      const r      = ORBIT_RADIUS + wobble;
+      const x = 50 + r * Math.cos(angle);
+      const y = 52 + r * 0.82 * Math.sin(angle);
+
+      el.style.left = x + '%';
+      el.style.top  = y + '%';
+    });
+
+    danceRing.classList.toggle('active', hasActive);
+    updateLeader();
+    updateFireParticles(dt);
+
+    requestAnimationFrame(orbitLoop);
+  }
+
+  function doStomp() {
+    if (audioCtx) {
+      synthTone(0.6, 120, 30, 0.15, 'sine');
+    }
+    
+    document.querySelectorAll('.char-unit.inside').forEach(el => {
+      el.classList.remove('stomping');
+      void el.offsetWidth;
+      el.classList.add('stomping');
+    });
+
+    const fireBtn = document.getElementById('fire-btn');
+    if (fireActive) {
+      fireBtn.style.transform = 'scale(1.15)';
+      setTimeout(() => fireBtn.style.transform = 'scale(1)', 100);
+    }
+  }
+
+  function updateLeader() {
+    let leaderFound = false;
+    characters.forEach((ch, i) => {
+      const el = document.getElementById('unit-' + i);
+      if (!el) return;
+      if (ch.pack === currentPack && activeSlots[i] && !leaderFound) {
+        el.classList.add('leader'); leaderFound = true;
+      } else {
+        el.classList.remove('leader');
+      }
+    });
+  }
+
+  requestAnimationFrame(orbitLoop);
+
+  // Анимация рта
+  setInterval(() => {
+    mouthOpen = !mouthOpen;
+    characters.forEach((ch, i) => {
+      if (!hasSprite[i] || angryTimers[i]) return;
+      const img = document.getElementById('img-' + i);
+      if (!img) return;
+      if (activeSlots[i]) {
+        img.src = mouthOpen ? `${ch.id}_sing.png` : `${ch.id}_idle.png`;
+      } else {
+        img.src = `${ch.id}_idle.png`;
+      }
+    });
+  }, 260);
+
+  // ─── ИСКРЫ ───
+  function updateFireParticles(dt) {
+    if (!fireActive) return;
+    
+    const activeCount = activeSlots.filter(x => x).length;
+    if (Math.random() < 0.4 + activeCount * 0.1) {
+      fireParticles.push({
+        x: 50, y: 52, vx: (Math.random() - 0.5) * 0.1, vy: -0.15 - Math.random() * 0.1,
+        life: 1.0, size: Math.random() * 3 + 2, color: Math.random() > 0.5 ? '#ffbe55' : '#ef4444'
+      });
+    }
+
+    for (let i = fireParticles.length - 1; i >= 0; i--) {
+      const p = fireParticles[i];
+      p.x += p.vx * (dt/16); p.y += p.vy * (dt/16); p.life -= dt / 1000;
+      if (p.life <= 0) fireParticles.splice(i, 1);
+    }
+    drawFireCanvas();
+  }
+
+  let fireCanvas = document.createElement('canvas');
+  fireCanvas.style.position = 'absolute'; fireCanvas.style.inset = '0'; fireCanvas.style.pointerEvents = 'none';
+  meadow.appendChild(fireCanvas);
+  const fctx = fireCanvas.getContext('2d');
+
+  function drawFireCanvas() {
+    if (fireCanvas.width !== meadow.offsetWidth) {
+      fireCanvas.width = meadow.offsetWidth; fireCanvas.height = meadow.offsetHeight;
+    }
+    fctx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+    const cx = fireCanvas.width / 2;
+    const cy = fireCanvas.height * 0.52;
+    
+    fireParticles.forEach(p => {
+      fctx.fillStyle = p.color; fctx.globalAlpha = p.life;
+      fctx.beginPath(); fctx.arc(cx + p.x * fireCanvas.width / 100, cy + p.y * fireCanvas.height / 100, p.size, 0, Math.PI*2); fctx.fill();
+    });
+    fctx.globalAlpha = 1;
+  }
+
+  // ─── ВЗЯЛИСЬ ЗА РУКИ ───
+  let handCanvas = document.createElement('canvas');
+  handCanvas.style.position = 'absolute'; handCanvas.style.inset = '0'; handCanvas.style.pointerEvents = 'none';
+  meadow.appendChild(handCanvas);
+  const hctx = handCanvas.getContext('2d');
+
+  function drawHands() {
+    if (handCanvas.width !== meadow.offsetWidth) {
+      handCanvas.width = meadow.offsetWidth; handCanvas.height = meadow.offsetHeight;
+    }
+    hctx.clearRect(0, 0, handCanvas.width, handCanvas.height);
+
+    const activeInPack = [];
+    characters.forEach((ch, i) => {
+      if (activeSlots[i] && ch.pack === currentPack) {
+        const el = document.getElementById('unit-' + i);
+        if (el) activeInPack.push({ i, x: parseFloat(el.style.left) * handCanvas.width / 100, y: parseFloat(el.style.top) * handCanvas.height / 100 });
+      }
+    });
+
+    activeInPack.sort((a, b) => {
+        let angA = Math.atan2(a.y - handCanvas.height*0.52, a.x - handCanvas.width/2);
+        let angB = Math.atan2(b.y - handCanvas.height*0.52, b.x - handCanvas.width/2);
+        return angA - angB;
+    });
+
+    if (activeInPack.length > 1) {
+      hctx.strokeStyle = 'rgba(255, 190, 85, 0.4)';
+      hctx.lineWidth = 4; hctx.lineCap = 'round';
+      
+      for (let i = 0; i < activeInPack.length; i++) {
+        let p1 = activeInPack[i];
+        let p2 = activeInPack[(i + 1) % activeInPack.length];
+        hctx.beginPath(); hctx.moveTo(p1.x, p1.y); hctx.lineTo(p2.x, p2.y); hctx.stroke();
+      }
+    }
+    requestAnimationFrame(drawHands);
+  }
+  requestAnimationFrame(drawHands);
+
+  // ─── ФУНКЦИИ УПРАВЛЕНИЯ ───
+  function switchPack(packId) {
+    currentPack = packId;
+    [0,1,2,3].forEach(id => document.getElementById('tab-' + id).classList.toggle('active', packId === id));
+    characters.forEach((ch, i) => {
+      const el = document.getElementById('unit-' + i);
+      if (ch.pack === packId || activeSlots[i]) el.classList.remove('hidden-pack');
+      else el.classList.add('hidden-pack');
+    });
+    updateLeader();
+  }
+
+  function toggleWeather() {
+    isSummer = !isSummer;
+    document.body.classList.toggle('summer', isSummer);
+    document.getElementById('weather-btn').innerText = isSummer ? '☀️ +30°C' : '❄️ -50°C';
+  }
+
+  function drinkKumys() {
+    document.documentElement.style.setProperty('--dance-speed', '0.25s');
+    setStatus('🥛 Уруй-Айхал! Кумыс ускорил хоровод!');
+    setTimeout(() => document.documentElement.style.setProperty('--dance-speed', '0.52s'), 8000);
+    playTone(600, 'sine', 0.2);
+  }
+
+  function clapHands() {
+    if (!fireActive) toggleFire();
+    fireParticles.push(...Array(20).fill(0).map(() => ({
+      x: 50, y: 52, vx: (Math.random() - 0.5) * 0.5, vy: -Math.random() * 0.4,
+      life: 1.0, size: Math.random() * 4 + 1, color: '#fff'
+    })));
+    playTone(400, 'square', 0.1);
+    playTone(600, 'square', 0.1);
+    setStatus('👏 Аплодисменты! Хоровод стал ярче!');
+  }
+
+  function showAlgys() {
+    document.getElementById('algys-text').innerText = algysList[Math.floor(Math.random() * algysList.length)];
+    document.getElementById('algys-modal').classList.remove('hidden');
+  }
+
+  // ─── ВЗАИМОДЕЙСТВИЕ ───
+  function setupInteractions(el, i) {
+    let startY = 0, startX = 0, isDragging = false, petDistance = 0;
+
+    const onStart = (e) => {
+      const p = e.touches ? e.touches[0] : e;
+      startY = p.clientY; startX = p.clientX; isDragging = false; petDistance = 0;
+    };
+    const onMove = (e) => {
+      if (startY === 0) return;
+      const p = e.touches ? e.touches[0] : e;
+      const dy = startY - p.clientY;
+      const dx = Math.abs(p.clientX - startX);
+
+      if (angryTimers[i]) {
+        petDistance += dx; startX = p.clientX;
+        if (petDistance > 50) {
+          calmDown(i);
+          if (activeSlots[i] && audioEls[i]) audioEls[i].play().catch(() => {});
+          setStatus(`❤️ ${characters[i].label} оттаял и снова поет!`);
+        }
+        return;
+      }
+
+      if (Math.abs(dy) > 12 && activeSlots[i]) {
+        isDragging = true;
+        el.classList.add('dragging');
+        volumes[i] = Math.max(0.1, Math.min(1.0, volumes[i] + dy * 0.005));
+        if (audioEls[i]) audioEls[i].volume = volumes[i];
+        startY = p.clientY;
+        document.getElementById('vol-' + i).innerText = Math.round(volumes[i] * 100) + '%';
+        document.getElementById('wrap-' + i).style.setProperty('--stretch', 0.82 + volumes[i] * 0.4);
+      }
+    };
+    const onEnd = () => {
+      el.classList.remove('dragging');
+      if (!isDragging && startY !== 0) handleTap(i);
+      startY = 0; isDragging = false;
+    };
+
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove',  onMove,  { passive: true });
+    el.addEventListener('touchend',   onEnd);
+    el.addEventListener('mousedown',  onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup',   onEnd);
+  }
+
+  function handleTap(i) {
+    if (angryTimers[i]) {
+      setStatus('Погладь пальцем персонажа, чтобы помириться!');
+      return;
+    }
+    const now = Date.now();
+    clickCounts[i] = (now - lastClickTime[i] < 450) ? clickCounts[i] + 1 : 1;
+    lastClickTime[i] = now;
+
+    if (clickCounts[i] >= 4) {
+      clickCounts[i] = 0;
+      const ch = characters[i];
+      const el = document.getElementById('unit-' + i);
+      const head = document.getElementById('head-' + i);
+      if (audioEls[i]) audioEls[i].pause();
+
+      if (hasSprite[i]) document.getElementById('img-' + i).src = `${ch.id}_mad.png`;
+
+      if (ch.personality === 'angry') {
+        el.classList.add('mood-angry'); head.innerText = '😡';
+        setStatus('😡 Разозлился! Рычит и не поет 5 сек!');
+      } else if (ch.personality === 'sad') {
+        el.classList.add('mood-sad'); head.innerText = '🥺';
+        setStatus('🥺 Обиделся и надул щеки...');
+      } else {
+        el.classList.add('mood-hm'); head.innerText = '🙄';
+        setStatus('🙄 Фыркнул «Хм!» и отвернулся!');
+      }
+
+      angryTimers[i] = setTimeout(() => {
+        calmDown(i);
+        if (activeSlots[i] && audioEls[i]) audioEls[i].play().catch(() => {});
+      }, 5000);
+      return;
+    }
+    toggleChar(i);
+  }
+
+  function calmDown(i) {
+    if (angryTimers[i]) { clearTimeout(angryTimers[i]); angryTimers[i] = null; }
+    const el = document.getElementById('unit-' + i);
+    el.classList.remove('mood-angry', 'mood-sad', 'mood-hm');
+    document.getElementById('head-' + i).innerText = characters[i].label;
+    if (hasSprite[i]) document.getElementById('img-' + i).src = `${characters[i].id}_idle.png`;
+  }
+
+  async function toggleChar(i) {
+    await initAudio();
+    activeSlots[i] = !activeSlots[i];
+    const el = document.getElementById('unit-' + i);
+    const ch = characters[i];
+    const audio = audioEls[i];
+
+    if (activeSlots[i]) {
+      if (audio) {
+        audio.currentTime = 0; audio.volume = volumes[i];
+        audio.play().catch(() => setStatus(`⚠️ Загрузи ${ch.file} в папку`));
+      } else if (ch.synth) {
+        playSynthForChar(ch, volumes[i]);
+        
+        setTimeout(() => {
+            let leftIdx = (i - 1 + total) % total;
+            let rightIdx = (i + 1) % total;
+            if (activeSlots[leftIdx]) playSynthForChar(ch, volumes[i] * 0.5, 1.5);
+            if (activeSlots[rightIdx]) playSynthForChar(ch, volumes[i] * 0.5, 2.0);
+        }, 250);
+      }
+      
+      el.classList.remove('outside', 'hidden-pack');
+      el.classList.add('inside', 'orbiting');
+      el.style.left = ch.inX + '%'; el.style.top  = ch.inY + '%';
+      setTimeout(() => { el.style.transition = 'opacity 0.25s'; }, 500);
+    } else {
+      if (audio) { audio.pause(); audio.currentTime = 0; }
+      el.classList.remove('inside', 'orbiting');
+      el.classList.add('outside');
+      el.style.transition = ''; 
+      el.style.left = ch.outX + '%'; el.style.top  = ch.outY + '%';
+      el.style.transform = 'translate(-50%, -50%)';
+      if (ch.pack !== currentPack) el.classList.add('hidden-pack');
+    }
+    updateLeader();
+  }
+
+  // ─── ЗВУК ───
+  async function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      setInterval(playSynthStep, BEAT_MS / 4);
+    }
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+  }
+
+  function playSynthForChar(ch, v, pitchMult = 1) {
+    if (!ch.synth || !audioCtx) return;
+    if (ch.synth === 'dog')      synthTone(v, 220*pitchMult, 520*pitchMult, 0.14, 'sawtooth');
+    if (ch.synth === 'cat')      synthTone(v, 420*pitchMult, 640*pitchMult, 0.55, 'triangle');
+    if (ch.synth === 'horse')    synthTone(v, 680*pitchMult, 210*pitchMult, 0.65, 'sawtooth');
+    if (ch.synth === 'wolf')     synthTone(v, 240*pitchMult, 420*pitchMult, 0.95, 'sine');
+    if (ch.synth === 'car')      synthTone(v, 75*pitchMult, 125*pitchMult, 0.1, 'sawtooth');
+    if (ch.synth === 'ukulele')  synthTone(v * 0.6, 523*pitchMult, 392*pitchMult, 0.35, 'triangle');
+    if (ch.synth === 'palochki') synthTone(v, 1200*pitchMult, 800*pitchMult, 0.05, 'triangle');
+    if (ch.synth === 'khomus')   synthTone(v, 110*pitchMult, 880*pitchMult, 0.3, 'sawtooth', true);
+    if (ch.synth === 'beatbox')  synthTone(v, 150*pitchMult, 40*pitchMult, 0.13, 'sine');
+    if (ch.synth === 'bells')    synthTone(v * 0.5, 1046*pitchMult, 1046*pitchMult, 0.4, 'sine');
+  }
+
+  function playSynthStep() {
+    if (!running || !audioCtx) return;
+    const s = stepIndex % 16;
+    characters.forEach((ch, i) => {
+      if (!activeSlots[i] || angryTimers[i] || !ch.synth) return;
+      const v = volumes[i];
+      if (ch.synth === 'dog'      && [3,11].includes(s))       synthTone(v, 220, 520, 0.14, 'sawtooth');
+      if (ch.synth === 'cat'      && s === 4)                 synthTone(v, 420, 640, 0.55, 'triangle');
+      if (ch.synth === 'horse'    && s === 0)                 synthTone(v, 680, 210, 0.65, 'sawtooth');
+      if (ch.synth === 'wolf'     && s === 8)                 synthTone(v, 240, 420, 0.95, 'sine');
+      if (ch.synth === 'car'      && [0,8].includes(s))       synthTone(v, 75, 125, 0.1, 'sawtooth');
+      if (ch.synth === 'ukulele'  && [0,6,12].includes(s))    synthTone(v * 0.6, 523, 392, 0.35, 'triangle');
+      if (ch.synth === 'palochki' && [2,6,10,14].includes(s)) synthTone(v, 1200, 800, 0.05, 'triangle');
+      if (ch.synth === 'khomus'   && s % 2 === 0)             synthTone(v, 110, 880, 0.25, 'sawtooth', true);
+      if (ch.synth === 'beatbox'  && [0,4,8,12].includes(s))  synthTone(v, 150, 40, 0.13, 'sine');
+      if (ch.synth === 'bells'    && [0,8].includes(s))       synthTone(v * 0.5, 1046, 1046, 0.4, 'sine');
+    });
+    stepIndex++;
+  }
+
+  function synthTone(v, f1, f2, dur, type, useVibrato = false) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f2, 1), t + dur);
+    
+    if (useVibrato) {
+      const lfo = audioCtx.createOscillator(), lfoGain = audioCtx.createGain();
+      lfo.frequency.value = 6; lfoGain.gain.value = 20;
+      lfo.connect(lfoGain); lfoGain.connect(o.frequency);
+      lfo.start(t); lfo.stop(t + dur);
+    }
+
+    g.gain.setValueAtTime(0.35 * v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  function playTone(freq, type, dur) {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur);
+  }
+
+  async function toggleFire() {
+    await initAudio();
+    fireActive = !fireActive;
+    document.getElementById('fire-btn').classList.toggle('active', fireActive);
+    if (fireActive) {
+      const size = audioCtx.sampleRate * 2;
+      const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < size; i++) data[i] = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.03;
+      fireNode = audioCtx.createBufferSource(); fireNode.buffer = buf; fireNode.loop = true;
+      const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1000;
+      fireNode.connect(f); f.connect(audioCtx.destination);
+      fireNode.start();
+    } else if (fireNode) { 
+      fireNode.stop(); fireNode = null; 
+      fireParticles = [];
+      drawFireCanvas();
+    }
+  }
+
+  function stopAll() {
+    characters.forEach((ch, i) => {
+      activeSlots[i] = false; calmDown(i);
+      if (audioEls[i]) { audioEls[i].pause(); audioEls[i].currentTime = 0; }
+      const el = document.getElementById('unit-' + i);
+      el.classList.remove('inside', 'orbiting', 'leader', 'stomping');
+      el.classList.add('outside');
+      el.style.transition = '';
+      el.style.left = ch.outX + '%'; el.style.top  = ch.outY + '%';
+      el.style.transform = 'translate(-50%, -50%)';
+      if (ch.pack !== currentPack) el.classList.add('hidden-pack');
+    });
+    danceRing.classList.remove('active');
+    if (fireActive) toggleFire();
+    setStatus('Хоровод остановлен. Нажми на персонажа, чтобы начать!');
+  }
+
+  function setStatus(t) { document.getElementById('status').innerText = t; }
+</script>
+</body>
+</html>
