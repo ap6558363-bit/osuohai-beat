@@ -2,393 +2,936 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Узоры Севера — Раскраска по номерам</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Магическая Якутия — Арт-Студия Раскрасок</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%, #05080f 100%);
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 10px 18px;
-    overflow: hidden;
-  }
-  
-  .top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    max-width: 440px;
-    z-index: 10;
-  }
-  .btn {
-    background: #1e293b;
-    color: #ffbe55;
-    border: 1px solid #ffbe55;
-    padding: 7px 12px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  .btn:active { transform: scale(0.95); }
-  .btn-gold {
-    background: #ffbe55;
-    color: #0f172a;
-    border: none;
-    box-shadow: 0 3px 0 #b45309;
-  }
-  h1 { margin: 0; font-size: 17px; color: #ffbe55; letter-spacing: 1px; }
+  body { margin: 0; background: #121c2e; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-  #hint {
-    font-size: 12px;
-    color: #cbd5e1;
-    text-align: center;
-    margin: 6px 0;
-    min-height: 18px;
-    font-weight: bold;
-  }
+  #galleryScreen { display: flex; flex-direction: column; height: 100%; max-width: 1000px; margin: 0 auto; width: 100%; }
+  .gal-header { background: #1a2740; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 14px rgba(0,0,0,0.35); z-index: 10; }
+  .gal-title { font-size: 18px; font-weight: 900; color: #ffbd4a; letter-spacing: 0.5px; text-align: center; }
+  .gal-title small { display: block; font-size: 11px; color: #8ea4c8; font-weight: normal; margin-top: 2px; }
 
-  .board-wrapper {
-    position: relative;
-    width: 100%;
-    max-width: 370px;
-    aspect-ratio: 1;
-  }
+  .tabs-bar { display: flex; gap: 8px; padding: 10px 14px 4px; background: #162238; overflow-x: auto; scrollbar-width: none; }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tab-btn { padding: 8px 14px; border-radius: 20px; background: #263654; color: #cbd5e1; font-size: 13px; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; transition: all .15s; }
+  .tab-btn.active { background: #ffbd4a; color: #121c2e; }
 
-  .board {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 1px;
-    width: 100%;
-    height: 100%;
-    background: #475569;
-    border: 2px solid #ffbe55;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-    touch-action: none;
-  }
-  .cell {
-    background: #f8fafc;
-    color: #334155;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .cell.highlight {
-    background: #fef08a;
-    color: #b45309;
-  }
-  .cell.done {
-    color: transparent;
-    pointer-events: none;
-  }
+  .diff-bar { display: flex; gap: 6px; padding: 6px 14px 10px; background: #162238; border-bottom: 1px solid #263654; overflow-x: auto; scrollbar-width: none; }
+  .diff-btn { padding: 5px 11px; border-radius: 12px; background: transparent; color: #8ea4c8; font-size: 12px; border: 1px solid #2d3f61; cursor: pointer; white-space: nowrap; }
+  .diff-btn.active { border-color: #38bdf8; color: #38bdf8; background: rgba(56,189,248,0.12); }
 
-  .palette {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: 420px;
-    margin-top: 8px;
-  }
-  .swatch {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 16px;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.9);
-    border: 3px solid rgba(255,255,255,0.2);
-    cursor: pointer;
-    transition: transform 0.15s, border-color 0.15s;
-  }
-  .swatch.active {
-    border-color: #fff;
-    transform: scale(1.15);
-    box-shadow: 0 0 15px rgba(255, 190, 85, 0.8);
-  }
+  .grid-wrap { flex: 1; overflow-y: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; align-content: start; }
+  .card { background: #1d2b45; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 16px rgba(0,0,0,0.3); cursor: pointer; transition: transform .15s; border: 1px solid #2a3c5e; }
+  .card:active { transform: scale(0.96); }
+  .card-img-box { width: 100%; aspect-ratio: 1 / 1; background: #ffffff; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .card-img-box img, .card-img-box canvas { width: 100%; height: 100%; object-fit: contain; }
+  .badge-level { position: absolute; top: 8px; right: 8px; background: rgba(18, 28, 46, 0.85); color: #ffbd4a; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 10px; }
+  .badge-saved { position: absolute; top: 8px; left: 8px; background: #10b981; color: #ffffff; font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 10px; }
+  .card-info { padding: 10px; }
+  .card-name { font-size: 13px; font-weight: 700; color: #f8fafc; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-cat { font-size: 11px; color: #8ea4c8; }
 
-  .bottom-bar {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
+  .empty-msg { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #8ea4c8; font-size: 14px; }
 
-  #win-screen {
-    position: absolute; inset: 0; background: rgba(15,23,42,0.9);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 20; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity 0.5s;
-  }
-  #win-screen.show { opacity: 1; pointer-events: auto; }
-  #win-screen h2 { color: #ffbe55; font-size: 24px; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,190,85,0.5); }
-  #win-screen p { color: #cbd5e1; font-size: 14px; margin-bottom: 20px; }
+  #editorScreen { display: none; flex-direction: column; height: 100%; max-width: 1000px; margin: 0 auto; width: 100%; }
+  .ed-header { background: #1a2740; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; z-index: 20; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+  .btn { border-radius: 10px; padding: 8px 11px; background: #2c3e5e; color: white; font-weight: bold; font-size: 13px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .btn:active { transform: scale(0.94); }
+  .btn.gold { background: #ffbd4a; color: #121c2e; }
+  .ed-title { flex: 1; text-align: center; font-size: 13px; font-weight: 800; color: #ffbd4a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed-title small { display: block; font-size: 10px; color: #8ea4c8; font-weight: normal; }
+
+  .controls-strip { display: flex; gap: 6px; padding: 7px 10px; background: #162238; border-bottom: 1px solid #263654; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .controls-strip::-webkit-scrollbar { display: none; }
+  select.mode-select { background: #263654; color: #ffffff; border: 1px solid #3b527a; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: bold; outline: none; }
+  .tool-chip { padding: 7px 10px; border-radius: 10px; background: #263654; color: #e2e8f0; font-size: 12px; font-weight: 600; border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; }
+  .tool-chip.active { border-color: #ffbd4a; background: #1e2d4a; color: #ffbd4a; }
+
+  .emoji-bar { display: none; gap: 6px; padding: 6px 10px; background: #1e2d4a; border-bottom: 1px solid #2c3e5e; align-items: center; overflow-x: auto; }
+  .emoji-bar.show { display: flex; }
+  .em-btn { font-size: 18px; background: #263654; border: 1.5px solid transparent; border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+  .em-btn.active { border-color: #ffbd4a; background: #33486e; }
+  .em-input { width: 46px; padding: 5px; border-radius: 8px; border: 1px solid #ffbd4a; background: #121c2e; color: white; text-align: center; font-size: 16px; }
+
+  .canvas-stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d1524; touch-action: none; }
+  .zoom-layer { transform-origin: center center; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(0,0,0,0.7); background: #ffffff; }
+  #colorCanvas { display: block; max-width: 96vw; max-height: 64vh; }
+  #lineCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  #reticle { position: fixed; width: 34px; height: 34px; pointer-events: none; display: none; z-index: 999; transform: translate(-50%, -50%); }
+  #reticle::before, #reticle::after { content: ''; position: absolute; background: #ff3b30; box-shadow: 0 0 2px #fff; }
+  #reticle::before { top: 16px; left: 0; width: 34px; height: 2px; }
+  #reticle::after { left: 16px; top: 0; width: 2px; height: 34px; }
+  #reticle-dot { position: absolute; top: 13px; left: 13px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #ffbd4a; background: rgba(255,255,255,0.8); }
+
+  .palette-area { background: #1a2740; border-top: 1px solid #263654; padding: 8px 10px 10px; }
+  .pal-tabs { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .pal-tab { font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 10px; background: #263654; color: #94a3b8; border: none; cursor: pointer; }
+  .pal-tab.active { background: #ffbd4a; color: #121c2e; }
+  .swatches { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; align-items: center; }
+  .swatches::-webkit-scrollbar { display: none; }
+  .swatch { width: 34px; height: 34px; min-width: 34px; border-radius: 50%; cursor: pointer; border: 2.5px solid #121c2e; box-shadow: 0 2px 5px rgba(0,0,0,0.4); transition: transform .1s; }
+  .swatch.active { border-color: #ffffff; transform: scale(1.16); box-shadow: 0 0 10px rgba(255,189,74,0.8); }
+
+  .toast { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); border: 1px solid #ffbd4a; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: bold; color: #ffbd4a; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 1000; }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-  <div class="top">
+<div id="galleryScreen">
+  <div class="gal-header">
     <button class="btn" onclick="location.href='index.html'">🏠 Меню</button>
-    <h1>🎨 УЗОРЫ СЕВЕРА</h1>
-    <label class="btn btn-gold">
-      📸 Своё фото
-      <input type="file" accept="image/*" style="display:none;" onchange="loadUserPhoto(event)">
-    </label>
+    <div class="gal-title" style="flex:1;">
+      ✨ МАГИЧЕСКАЯ ЯКУТИЯ
+      <small>Выбери раскраску или продолжи начатую</small>
+    </div>
+    <div style="width:70px;"></div>
   </div>
 
-  <div id="hint">Выбери цвет внизу и закрашивай клетки!</div>
+  <div class="tabs-bar" id="catTabs">
+    <button class="tab-btn active" data-cat="all">Все раскраски</button>
+    <button class="tab-btn" data-cat="my">🎨 Мои работы</button>
+    <button class="tab-btn" data-cat="Якутия">❄️ Якутия и Север</button>
+    <button class="tab-btn" data-cat="Мандалы">🌸 Мандалы</button>
+    <button class="tab-btn" data-cat="Космос">🌌 Космос и Магия</button>
+  </div>
 
-  <div class="board-wrapper">
-    <div class="board" id="board"></div>
-    <div id="win-screen">
-      <h2>🏆 УРУЙ-АЙХАЛ!</h2>
-      <p>Ты полностью раскрасил картину!</p>
-      <button class="btn btn-gold" onclick="clearProgress()">🔄 Раскрасить заново</button>
+  <div class="diff-bar" id="diffTabs">
+    <button class="diff-btn active" data-diff="all">Любая сложность</button>
+    <button class="diff-btn" data-diff="Лёгкая">⭐ Лёгкая (5 мин)</button>
+    <button class="diff-btn" data-diff="Средняя">⭐⭐ Средняя</button>
+    <button class="diff-btn" data-diff="Сложная">⭐⭐⭐ Сложная</button>
+  </div>
+
+  <div class="grid-wrap" id="galleryGrid"></div>
+</div>
+
+<div id="editorScreen">
+  <div class="ed-header">
+    <button class="btn" id="backBtn">← Галерея</button>
+    <div class="ed-title">
+      <span id="artName">Раскраска</span>
+      <small id="zoomStatus">Масштаб: 100%</small>
+    </div>
+    <button class="btn" id="undoBtn" title="Отменить шаг">↶</button>
+    <button class="btn gold" id="savePngBtn" title="Скачать PNG">💾</button>
+  </div>
+
+  <div class="controls-strip">
+    <select id="fillStyleSelect" class="mode-select" title="Стиль заливки">
+      <option value="solid">🪣 Обычная заливка</option>
+      <option value="vangogh">🌀 Стиль Ван Гога</option>
+      <option value="picasso">🎨 Стиль Пикассо</option>
+      <option value="cosmos">🌌 Космос</option>
+      <option value="glitter">✨ Глиттер-блеск</option>
+      <option value="diamond">💎 Алмазная мозаика</option>
+      <option value="rhombus">💠 Кристаллы (Ромбы)</option>
+      <option value="stained">🔮 Витражное стекло</option>
+      <option value="knit">🧶 Уютная вязка</option>
+      <option value="emoji">🐱 Свой эмодзи</option>
+    </select>
+    <div class="tool-chip active" data-tool="fill">🎯 Прицел-заливка</div>
+    <div class="tool-chip" data-tool="micro">🖌️ Микро-кисть</div>
+    <div class="tool-chip" data-tool="liner">✒️ Линер (граница)</div>
+    <div class="tool-chip" id="resetArtBtn">🔄 Сброс</div>
+  </div>
+
+  <div class="emoji-bar" id="emojiBar">
+    <div class="em-btn active" data-em="❤️">❤️</div>
+    <div class="em-btn" data-em="🐱">🐱</div>
+    <div class="em-btn" data-em="❄️">❄️</div>
+    <div class="em-btn" data-em="🍃">🍃</div>
+    <div class="em-btn" data-em="🌸">🌸</div>
+    <div class="em-btn" data-em="⭐">⭐</div>
+    <div class="em-btn" data-em="💎">💎</div>
+    <div class="em-btn" data-em="🦋">🦋</div>
+    <input type="text" class="em-input" id="customEmojiInput" placeholder="🐺" maxlength="2">
+  </div>
+
+  <div class="canvas-stage" id="stage">
+    <div class="zoom-layer" id="zoomLayer">
+      <canvas id="colorCanvas"></canvas>
+      <canvas id="lineCanvas"></canvas>
     </div>
   </div>
 
-  <div class="palette" id="palette"></div>
-
-  <div class="bottom-bar">
-    <button class="btn" onclick="resetDefault()">🌺 Якутский орнамент</button>
-    <button class="btn" onclick="clearProgress()">🔄 Очистить</button>
+  <div class="palette-area">
+    <div class="pal-tabs">
+      <button class="pal-tab active" data-pal="classic">🎨 Классика</button>
+      <button class="pal-tab" data-pal="gems">💎 Самоцветы и Металлы</button>
+      <input type="color" id="pickerInput" value="#e74c3c" style="width:34px;height:34px;border:2px solid #ffbd4a;border-radius:50%;cursor:pointer;padding:0;background:transparent;">
+    </div>
+    <div class="swatches" id="swatchList"></div>
   </div>
+</div>
+
+<div id="reticle"><div id="reticle-dot"></div></div>
+<div class="toast" id="toast">Готово!</div>
 
 <script>
-  const defaultPalette = ['#0f172a', '#ef4444', '#f59e0b', '#38bdf8', '#10b981'];
-
-  const defaultPattern = [
-    [0,0,0,2,2,2,2,2,2,0,0,0],
-    [0,0,2,1,1,1,1,1,1,2,0,0],
-    [0,2,1,3,3,3,3,3,3,1,2,0],
-    [2,1,3,0,0,4,4,0,0,3,1,2],
-    [2,1,3,0,4,2,2,4,0,3,1,2],
-    [2,1,3,4,2,2,2,2,4,3,1,2],
-    [2,1,3,4,2,2,2,2,4,3,1,2],
-    [2,1,3,0,4,2,2,4,0,3,1,2],
-    [2,1,3,0,0,4,4,0,0,3,1,2],
-    [0,2,1,3,3,3,3,3,3,1,2,0],
-    [0,0,2,1,1,1,1,1,1,2,0,0],
-    [0,0,0,2,2,2,2,2,2,0,0,0]
+(() => {
+  const GALLERY_DATA = [
+    { id: 'builtin_1', title: 'Цветок Сардаана', category: 'Мандалы', level: 'Лёгкая', builtin: 1 },
+    { id: 'builtin_2', title: 'Северный кристалл', category: 'Мандалы', level: 'Средняя', builtin: 2 },
+    { id: 'builtin_3', title: 'Солнечный круг', category: 'Якутия', level: 'Лёгкая', builtin: 3 },
+    { id: 'builtin_4', title: 'Звёздный калейдоскоп', category: 'Космос', level: 'Сложная', builtin: 4 },
+    { id: 'pic_5', title: 'Якутская красавица и олень', category: 'Якутия', level: 'Сложная', file: 'images/5.png' },
+    { id: 'pic_6', title: 'Северное сияние над урасой', category: 'Якутия', level: 'Средняя', file: 'images/6.png' },
+    { id: 'pic_7', title: 'Белый стерх на рассвете', category: 'Якутия', level: 'Средняя', file: 'images/7.png' },
+    { id: 'pic_8', title: 'Украшение Бастыҥа', category: 'Якутия', level: 'Сложная', file: 'images/8.png' },
+    { id: 'pic_9', title: 'Чорон изобилия', category: 'Якутия', level: 'Лёгкая', file: 'images/9.png' },
+    { id: 'pic_10', title: 'Мамонтёнок в снегах', category: 'Якутия', level: 'Лёгкая', file: 'images/10.png' },
+    { id: 'pic_11', title: 'Ленские столбы', category: 'Якутия', level: 'Средняя', file: 'images/11.png' },
+    { id: 'pic_12', title: 'Хранительница Севера', category: 'Якутия', level: 'Сложная', file: 'images/12.png' },
+    { id: 'pic_13', title: 'Якутская лайка', category: 'Якутия', level: 'Лёгкая', file: 'images/13.png' },
+    { id: 'pic_14', title: 'Алмазная корона', category: 'Якутия', level: 'Средняя', file: 'images/14.png' },
+    { id: 'pic_15', title: 'Танец Осуохай', category: 'Якутия', level: 'Сложная', file: 'images/15.png' },
+    { id: 'pic_16', title: 'Полярная сова', category: 'Якутия', level: 'Средняя', file: 'images/16.png' },
+    { id: 'pic_17', title: 'Праздник Ысыах', category: 'Якутия', level: 'Сложная', file: 'images/17.png' },
+    { id: 'pic_18', title: 'Волшебный олень', category: 'Якутия', level: 'Средняя', file: 'images/18.png' },
+    { id: 'pic_19', title: 'Снежный барс', category: 'Якутия', level: 'Сложная', file: 'images/19.png' },
+    { id: 'pic_20', title: 'Северный бубен', category: 'Якутия', level: 'Лёгкая', file: 'images/20.png' },
+    { id: 'pic_21', title: 'Лотос гармонии', category: 'Мандалы', level: 'Средняя', file: 'images/21.png' },
+    { id: 'pic_22', title: 'Витражная роза', category: 'Мандалы', level: 'Сложная', file: 'images/22.png' },
+    { id: 'pic_23', title: 'Узор спокойствия', category: 'Мандалы', level: 'Лёгкая', file: 'images/23.png' },
+    { id: 'pic_24', title: 'Геометрия света', category: 'Мандалы', level: 'Средняя', file: 'images/24.png' },
+    { id: 'pic_25', title: 'Цветочный вихрь', category: 'Мандалы', level: 'Сложная', file: 'images/25.png' },
+    { id: 'pic_26', title: 'Снежинка-мандала', category: 'Мандалы', level: 'Лёгкая', file: 'images/26.png' },
+    { id: 'pic_27', title: 'Восточный орнамент', category: 'Мандалы', level: 'Сложная', file: 'images/27.png' },
+    { id: 'pic_28', title: 'Кристалл энергии', category: 'Мандалы', level: 'Средняя', file: 'images/28.png' },
+    { id: 'pic_29', title: 'Кружево зимы', category: 'Мандалы', level: 'Сложная', file: 'images/29.png' },
+    { id: 'pic_30', title: 'Солнечный цветок', category: 'Мандалы', level: 'Лёгкая', file: 'images/30.png' },
+    { id: 'pic_31', title: 'Космический кит', category: 'Космос', level: 'Средняя', file: 'images/31.png' },
+    { id: 'pic_32', title: 'Девушка-галактика', category: 'Космос', level: 'Сложная', file: 'images/32.png' },
+    { id: 'pic_33', title: 'Луна и звёзды', category: 'Космос', level: 'Лёгкая', file: 'images/33.png' },
+    { id: 'pic_34', title: 'Звёздный единорог', category: 'Космос', level: 'Средняя', file: 'images/34.png' },
+    { id: 'pic_35', title: 'Хранитель планет', category: 'Космос', level: 'Сложная', file: 'images/35.png' },
+    { id: 'pic_36', title: 'Созвездие Оленя', category: 'Космос', level: 'Средняя', file: 'images/36.png' },
+    { id: 'pic_37', title: 'Магический кристалл', category: 'Космос', level: 'Лёгкая', file: 'images/37.png' },
+    { id: 'pic_38', title: 'Фея северных звёзд', category: 'Космос', level: 'Сложная', file: 'images/38.png' },
+    { id: 'pic_39', title: 'Комета мечты', category: 'Космос', level: 'Лёгкая', file: 'images/39.png' },
+    { id: 'pic_40', title: 'Ловец снов', category: 'Космос', level: 'Средняя', file: 'images/40.png' },
+    { id: 'pic_41', title: 'Картинка 41', category: 'Якутия', level: 'Средняя', file: 'images/41.png' },
+    { id: 'pic_42', title: 'Картинка 42', category: 'Якутия', level: 'Средняя', file: 'images/42.png' },
+    { id: 'pic_43', title: 'Картинка 43', category: 'Якутия', level: 'Средняя', file: 'images/43.png' },
+    { id: 'pic_44', title: 'Картинка 44', category: 'Мандалы', level: 'Средняя', file: 'images/44.png' },
+    { id: 'pic_45', title: 'Картинка 45', category: 'Мандалы', level: 'Средняя', file: 'images/45.png' },
+    { id: 'pic_46', title: 'Картинка 46', category: 'Мандалы', level: 'Средняя', file: 'images/46.png' },
+    { id: 'pic_47', title: 'Картинка 47', category: 'Космос', level: 'Средняя', file: 'images/47.png' },
+    { id: 'pic_48', title: 'Картинка 48', category: 'Космос', level: 'Средняя', file: 'images/48.png' },
+    { id: 'pic_49', title: 'Картинка 49', category: 'Космос', level: 'Средняя', file: 'images/49.png' },
+    { id: 'pic_50', title: 'Картинка 50', category: 'Космос', level: 'Средняя', file: 'images/50.png' }
   ];
 
-  let currentPalette = [...defaultPalette];
-  let currentMatrix = JSON.parse(JSON.stringify(defaultPattern));
-  let selectedColor = 0;
-  let totalCells = 144;
-  let paintedCount = 0;
+  const CLASSIC_COLORS = [
+    '#e74c3c','#ff6b35','#ffbd4a','#f1c40f','#2ecc71','#1abc9c',
+    '#00bcd4','#3498db','#2980b9','#6366f1','#9b59b6','#e91e63',
+    '#ff8b94','#ffd3b6','#ffeaa7','#a8e6cf','#dcf7f7','#c7ecee',
+    '#8d6e63','#546e7a','#95a5a6','#34495e','#ffffff','#111111'
+  ];
 
-  function buildBoard(palette, matrix) {
-    currentPalette = palette;
-    currentMatrix = matrix;
-    selectedColor = 0;
-    paintedCount = 0;
-    const size = matrix.length;
-    totalCells = size * size;
+  const GEM_COLORS = [
+    { name: 'Золото', base: '#f59e0b', c1: '#fef08a', c2: '#d97706', c3: '#78350f' },
+    { name: 'Якутское серебро', base: '#cbd5e1', c1: '#ffffff', c2: '#94a3b8', c3: '#334155' },
+    { name: 'Розовое золото', base: '#f472b6', c1: '#fbcfe8', c2: '#db2777', c3: '#831843' },
+    { name: 'Изумруд', base: '#10b981', c1: '#a7f3d0', c2: '#059669', c3: '#064e3b' },
+    { name: 'Рубин', base: '#e11d48', c1: '#fecdd3', c2: '#be123c', c3: '#4c0519' },
+    { name: 'Сапфир', base: '#2563eb', c1: '#bfdbfe', c2: '#1d4ed8', c3: '#1e3a8a' },
+    { name: 'Аметист', base: '#9333ea', c1: '#e9d5ff', c2: '#7e22ce', c3: '#3b0764' },
+    { name: 'Бирюза', base: '#06b6d4', c1: '#cffafe', c2: '#0891b2', c3: '#164e63' },
+    { name: 'Перламутр', base: '#e879f9', c1: '#fef9c3', c2: '#a5f3fc', c3: '#f5d0fe' }
+  ];
 
-    document.getElementById('win-screen').classList.remove('show');
+  let activeCat = 'all';
+  let activeDiff = 'all';
+  let currentItem = null;
+  let currentTool = 'fill';
+  let currentFillStyle = 'solid';
+  let currentEmoji = '❤️';
+  let activeColorObj = { type: 'solid', hex: CLASSIC_COLORS[0] };
+  let history = [];
 
-    const palEl = document.getElementById('palette');
-    palEl.innerHTML = '';
-    palette.forEach((hex, idx) => {
-      const btn = document.createElement('div');
-      btn.className = 'swatch' + (idx === 0 ? ' active' : '');
-      btn.style.background = hex;
-      btn.innerText = idx + 1;
-      btn.onclick = () => selectColor(idx);
-      palEl.appendChild(btn);
-    });
+  let scale = 1, panX = 0, panY = 0;
+  let pointers = new Map();
+  let initialPinchDist = 0, initialScale = 1;
+  let lastMidX = 0, lastMidY = 0;
+  let isAiming = false, isMicroDrawing = false, movedSinceDown = false;
+  const OFFSET_Y = 48;
 
-    const boardEl = document.getElementById('board');
-    boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-    boardEl.innerHTML = '';
+  const galleryScreen = document.getElementById('galleryScreen');
+  const editorScreen = document.getElementById('editorScreen');
+  const galleryGrid = document.getElementById('galleryGrid');
+  const colorCanvas = document.getElementById('colorCanvas');
+  const lineCanvas = document.getElementById('lineCanvas');
+  const cCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
+  const lCtx = lineCanvas.getContext('2d', { willReadFrequently: true });
+  const zoomLayer = document.getElementById('zoomLayer');
+  const stage = document.getElementById('stage');
+  const reticle = document.getElementById('reticle');
+  const toast = document.getElementById('toast');
 
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const colorIdx = matrix[r][c];
-        const cell = document.createElement('div');
-        cell.className = 'cell';
-        cell.dataset.color = colorIdx;
-        cell.innerText = colorIdx + 1;
-        
-        cell.style.fontSize = size > 12 ? '8px' : '12px';
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 1300);
+  }
 
-        const paintAction = () => {
-          if (cell.classList.contains('done')) return;
-          if (selectedColor === colorIdx) {
-            cell.style.background = palette[colorIdx];
-            cell.classList.remove('highlight');
-            cell.classList.add('done');
-            paintedCount++;
-            
-            playPaintSound();
+  function drawBuiltinMandala(ctx, type, size) {
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = Math.max(3, size * 0.005);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const cx = size / 2, cy = size / 2, R = size * 0.44;
 
-            if (paintedCount >= totalCells) {
-              setTimeout(() => {
-                document.getElementById('win-screen').classList.add('show');
-                playWinSound();
-              }, 300);
-            }
-          } else {
-            document.getElementById('hint').innerText = `⚠️ Эта клетка должна быть цветом №${colorIdx + 1}`;
-            document.getElementById('hint').style.color = '#ef4444';
-            setTimeout(() => {
-              document.getElementById('hint').innerText = `Выбери цвет №${selectedColor + 1}`;
-              document.getElementById('hint').style.color = '#cbd5e1';
-            }, 1500);
-          }
-        };
-
-        cell.addEventListener('mousedown', paintAction);
-        cell.addEventListener('touchstart', (e) => { e.preventDefault(); paintAction(); }, {passive: false});
-        boardEl.appendChild(cell);
+    if (type === 1) {
+      for (let ring = 4; ring >= 1; ring--) {
+        const r = R * (ring / 4);
+        const petals = ring * 6;
+        for (let i = 0; i < petals; i++) {
+          const a1 = (i * 2 * Math.PI) / petals;
+          const a2 = ((i + 1) * 2 * Math.PI) / petals;
+          const am = (a1 + a2) / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.quadraticCurveTo(cx + Math.cos(a1) * r * 1.15, cy + Math.sin(a1) * r * 1.15, cx + Math.cos(am) * r, cy + Math.sin(am) * r);
+          ctx.quadraticCurveTo(cx + Math.cos(a2) * r * 1.15, cy + Math.sin(a2) * r * 1.15, cx, cy);
+          ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+        }
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (type === 2) {
+      [1, 0.78, 0.55, 0.32].forEach((k, idx) => {
+        const sides = 12;
+        ctx.beginPath();
+        for (let i = 0; i <= sides; i++) {
+          const a = (i * 2 * Math.PI) / sides + (idx % 2 ? Math.PI / sides : 0);
+          const rad = R * k * (i % 2 === 0 ? 1 : 0.82);
+          i === 0 ? ctx.moveTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad)
+                  : ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+        }
+        ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+      });
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 2 * Math.PI) / 12;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
+      }
+    } else if (type === 3) {
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.75, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 16; i++) {
+        const a1 = (i * 2 * Math.PI) / 16, a2 = ((i + 1) * 2 * Math.PI) / 16;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a1) * R * 0.75, cy + Math.sin(a1) * R * 0.75);
+        ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos((a1 + a2) / 2) * R * 0.55, cy + Math.sin((a1 + a2) / 2) * R * 0.55, R * 0.11, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      for (let layer = 5; layer >= 1; layer--) {
+        const rad = R * (layer / 5);
+        const pts = 16;
+        ctx.beginPath();
+        for (let i = 0; i <= pts * 2; i++) {
+          const r = i % 2 === 0 ? rad : rad * 0.72;
+          const a = (i * Math.PI) / pts;
+          i === 0 ? ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r)
+                  : ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+      }
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke();
       }
     }
-    highlightMatchingCells();
   }
 
-  function selectColor(idx) {
-    selectedColor = idx;
-    document.querySelectorAll('.swatch').forEach((s, i) => s.classList.toggle('active', i === idx));
-    document.getElementById('hint').innerText = `Закрашивай клетки с цифрой ${idx + 1}`;
-    document.getElementById('hint').style.color = '#cbd5e1';
-    highlightMatchingCells();
+  function getSavedWork(id) {
+    try { return localStorage.getItem('yakutia_art_' + id); } catch (e) { return null; }
   }
 
-  function highlightMatchingCells() {
-    document.querySelectorAll('.cell').forEach(cell => {
-      if (cell.classList.contains('done')) return;
-      if (Number(cell.dataset.color) === selectedColor) {
-        cell.classList.add('highlight');
+  function saveCurrentWork() {
+    if (!currentItem) return;
+    try {
+      const tmp = document.createElement('canvas');
+      tmp.width = colorCanvas.width; tmp.height = colorCanvas.height;
+      const tCtx = tmp.getContext('2d');
+      tCtx.drawImage(colorCanvas, 0, 0);
+      tCtx.drawImage(lineCanvas, 0, 0);
+      localStorage.setItem('yakutia_art_' + currentItem.id, tmp.toDataURL('image/jpeg', 0.75));
+      localStorage.setItem('yakutia_layer_' + currentItem.id, colorCanvas.toDataURL('image/png'));
+    } catch (e) {}
+  }
+
+  function renderGallery() {
+    galleryGrid.innerHTML = '';
+    const filtered = GALLERY_DATA.filter(item => {
+      const saved = getSavedWork(item.id);
+      if (activeCat === 'my' && !saved) return false;
+      if (activeCat !== 'all' && activeCat !== 'my' && item.category !== activeCat) return false;
+      if (activeDiff !== 'all' && item.level !== activeDiff) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      galleryGrid.innerHTML = `<div class="empty-msg">${activeCat === 'my'
+        ? 'У вас пока нет начатых работ. Выберите любую раскраску из галереи!'
+        : 'В этой категории пока нет раскрасок.'}</div>`;
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const savedPreview = getSavedWork(item.id);
+      const imgBox = document.createElement('div');
+      imgBox.className = 'card-img-box';
+
+      if (savedPreview) {
+        const img = document.createElement('img');
+        img.src = savedPreview;
+        imgBox.appendChild(img);
+        const badge = document.createElement('span');
+        badge.className = 'badge-saved';
+        badge.textContent = 'Начато';
+        imgBox.appendChild(badge);
+      } else if (item.builtin) {
+        const mini = document.createElement('canvas');
+        mini.width = 300; mini.height = 300;
+        drawBuiltinMandala(mini.getContext('2d'), item.builtin, 300);
+        imgBox.appendChild(mini);
       } else {
-        cell.classList.remove('highlight');
+        const img = document.createElement('img');
+        img.src = item.file;
+        img.onerror = () => { card.style.display = 'none'; };
+        imgBox.appendChild(img);
       }
+
+      const lvl = document.createElement('span');
+      lvl.className = 'badge-level';
+      lvl.textContent = item.level;
+      imgBox.appendChild(lvl);
+
+      const info = document.createElement('div');
+      info.className = 'card-info';
+      info.innerHTML = `<div class="card-name">${item.title}</div><div class="card-cat">${item.category}</div>`;
+
+      card.appendChild(imgBox);
+      card.appendChild(info);
+      card.onclick = () => openEditor(item);
+      galleryGrid.appendChild(card);
     });
   }
 
-  function resetDefault() {
-    document.getElementById('hint').innerText = 'Выбери цвет внизу и закрашивай клетки!';
-    document.getElementById('hint').style.color = '#cbd5e1';
-    buildBoard(defaultPalette, defaultPattern);
-  }
-
-  function clearProgress() {
-    document.getElementById('hint').innerText = 'Холст очищен — можно раскрасить заново!';
-    document.getElementById('hint').style.color = '#cbd5e1';
-    buildBoard(currentPalette, currentMatrix);
-  }
-
-  function loadUserPhoto(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const img = new Image();
-    img.onload = () => {
-      const size = 16;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, size, size);
-      const data = ctx.getImageData(0, 0, size, size).data;
-
-      const newPalette = [];
-      const matrix = [];
-
-      const rgbToHex = (r, g, b) => '#' + [r, g, b].map(x => {
-        const hex = x.toString(16);
-        return hex.length === 1 ? '0' + hex : hex;
-      }).join('');
-
-      for (let r = 0; r < size; r++) {
-        const row = [];
-        for (let c = 0; c < size; c++) {
-          const i = (r * size + c) * 4;
-          const R = Math.min(255, Math.round(data[i] / 64) * 64);
-          const G = Math.min(255, Math.round(data[i + 1] / 64) * 64);
-          const B = Math.min(255, Math.round(data[i + 2] / 64) * 64);
-          const hex = rgbToHex(R, G, B);
-
-          let idx = newPalette.indexOf(hex);
-          if (idx === -1) {
-            if (newPalette.length < 10) {
-              newPalette.push(hex);
-              idx = newPalette.length - 1;
-            } else {
-              idx = 0;
-              let minDist = Infinity;
-              newPalette.forEach((pHex, pIdx) => {
-                const rC = parseInt(pHex.slice(1,3), 16);
-                const gC = parseInt(pHex.slice(3,5), 16);
-                const bC = parseInt(pHex.slice(5,7), 16);
-                const dist = Math.hypot(R - rC, G - gC, B - bC);
-                if (dist < minDist) { minDist = dist; idx = pIdx; }
-              });
-            }
-          }
-          row.push(idx);
-        }
-        matrix.push(row);
-      }
-
-      document.getElementById('hint').innerText = '📸 Твоё фото готово! Закрашивай клетки по цифрам.';
-      document.getElementById('hint').style.color = '#10b981';
-      buildBoard(newPalette, matrix);
+  document.querySelectorAll('#catTabs .tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#catTabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      renderGallery();
     };
-    img.src = URL.createObjectURL(file);
+  });
+
+  document.querySelectorAll('#diffTabs .diff-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#diffTabs .diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeDiff = btn.dataset.diff;
+      renderGallery();
+    };
+  });
+
+  function setupCanvases(w, h, drawSourceFn, restoreSaved) {
+    colorCanvas.width = lineCanvas.width = w;
+    colorCanvas.height = lineCanvas.height = h;
+
+    const tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    const tCtx = tmp.getContext('2d');
+    drawSourceFn(tCtx, w, h);
+    const srcData = tCtx.getImageData(0, 0, w, h).data;
+    const lineImg = lCtx.createImageData(w, h);
+    const lData = lineImg.data;
+
+    for (let i = 0; i < srcData.length; i += 4) {
+      const lum = 0.299 * srcData[i] + 0.587 * srcData[i + 1] + 0.114 * srcData[i + 2];
+      if (lum < 210) {
+        const alpha = Math.min(255, Math.round((210 - lum) * 1.6));
+        lData[i] = 18; lData[i + 1] = 18; lData[i + 2] = 22; lData[i + 3] = alpha;
+      } else {
+        lData[i + 3] = 0;
+      }
+    }
+    lCtx.putImageData(lineImg, 0, 0);
+
+    cCtx.fillStyle = '#ffffff';
+    cCtx.fillRect(0, 0, w, h);
+
+    const savedLayer = restoreSaved ? localStorage.getItem('yakutia_layer_' + currentItem.id) : null;
+    if (savedLayer) {
+      const sImg = new Image();
+      sImg.onload = () => { cCtx.drawImage(sImg, 0, 0); history = []; pushHistory(); };
+      sImg.src = savedLayer;
+    } else {
+      history = []; pushHistory();
+    }
+    scale = 1; panX = 0; panY = 0;
+    updateZoom();
   }
 
-  let audioCtx = null;
-  function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+  function openEditor(item, forceReset = false) {
+    currentItem = item;
+    document.getElementById('artName').textContent = item.title;
+    galleryScreen.style.display = 'none';
+    editorScreen.style.display = 'flex';
+
+    if (item.builtin) {
+      setupCanvases(1000, 1000, (ctx, w, h) => drawBuiltinMandala(ctx, item.builtin, w), !forceReset);
+    } else {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1400;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        setupCanvases(w, h, (ctx, cw, ch) => {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+        }, !forceReset);
+      };
+      img.src = item.file;
+    }
   }
 
-  function playPaintSound() {
-    try {
-      initAudio();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(600 + Math.random() * 200, audioCtx.currentTime);
-      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + 0.1);
-    } catch(e) {}
-  }
+  document.getElementById('backBtn').onclick = () => {
+    saveCurrentWork();
+    editorScreen.style.display = 'none';
+    galleryScreen.style.display = 'flex';
+    renderGallery();
+  };
 
-  function playWinSound() {
-    try {
-      initAudio();
-      [523, 659, 784, 1046].forEach((freq, i) => {
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'triangle'; o.frequency.value = freq;
-        g.gain.setValueAtTime(0.1, audioCtx.currentTime + i*0.15);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.15 + 0.3);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(audioCtx.currentTime + i*0.15);
-        o.stop(audioCtx.currentTime + i*0.15 + 0.3);
+  document.getElementById('resetArtBtn').onclick = () => {
+    if (!currentItem) return;
+    localStorage.removeItem('yakutia_art_' + currentItem.id);
+    localStorage.removeItem('yakutia_layer_' + currentItem.id);
+    openEditor(currentItem, true);
+    showToast('Лист очищен');
+  };
+
+  function createTexturePattern(style, colorObj) {
+    const pCanvas = document.createElement('canvas');
+    const size = 160;
+    pCanvas.width = size; pCanvas.height = size;
+    const pCtx = pCanvas.getContext('2d');
+    const baseHex = colorObj.type === 'gem' ? colorObj.gem.base : colorObj.hex;
+
+    if (colorObj.type === 'gem') {
+      const g = pCtx.createLinearGradient(0, 0, size, size);
+      g.addColorStop(0, colorObj.gem.c1);
+      g.addColorStop(0.45, colorObj.gem.c2);
+      g.addColorStop(0.8, colorObj.gem.c3);
+      g.addColorStop(1, colorObj.gem.c1);
+      pCtx.fillStyle = g;
+    } else {
+      pCtx.fillStyle = baseHex;
+    }
+    pCtx.fillRect(0, 0, size, size);
+
+    if (style === 'vangogh') {
+      for (let i = 0; i < 65; i++) {
+        const cx = (i * 37) % size, cy = (i * 53) % size;
+        pCtx.strokeStyle = i % 2 === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.22)';
+        pCtx.lineWidth = 4;
+        pCtx.beginPath();
+        pCtx.arc(cx, cy, 12 + (i % 18), 0, Math.PI * 1.3);
+        pCtx.stroke();
+      }
+    } else if (style === 'picasso') {
+      for (let i = 0; i < 14; i++) {
+        pCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.18)';
+        pCtx.beginPath();
+        pCtx.moveTo((i * 47) % size, (i * 29) % size);
+        pCtx.lineTo(((i + 3) * 61) % size, ((i + 1) * 73) % size);
+        pCtx.lineTo(((i + 5) * 31) % size, ((i + 4) * 43) % size);
+        pCtx.closePath(); pCtx.fill();
+        pCtx.strokeStyle = 'rgba(0,0,0,0.35)'; pCtx.lineWidth = 1.5; pCtx.stroke();
+      }
+    } else if (style === 'cosmos') {
+      pCtx.fillStyle = 'rgba(10, 14, 35, 0.55)';
+      pCtx.fillRect(0, 0, size, size);
+      const neb = pCtx.createRadialGradient(80, 80, 5, 80, 80, 75);
+      neb.addColorStop(0, baseHex); neb.addColorStop(1, 'transparent');
+      pCtx.fillStyle = neb; pCtx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 40; i++) {
+        pCtx.fillStyle = i % 5 === 0 ? '#fef08a' : '#ffffff';
+        pCtx.beginPath();
+        pCtx.arc((i * 41) % size, (i * 67) % size, i % 7 === 0 ? 2 : 1, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+    } else if (style === 'glitter') {
+      for (let i = 0; i < 180; i++) {
+        const x = (i * 29) % size, y = (i * 47) % size;
+        pCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.75)'
+          : (i % 3 === 1 ? 'rgba(0,0,0,0.25)' : 'rgba(255,250,200,0.6)');
+        pCtx.fillRect(x, y, 2.5, 2.5);
+      }
+    } else if (style === 'diamond') {
+      const step = 16;
+      pCtx.fillStyle = 'rgba(0,0,0,0.18)'; pCtx.fillRect(0, 0, size, size);
+      for (let y = step / 2; y < size; y += step) {
+        for (let x = step / 2; x < size; x += step) {
+          pCtx.fillStyle = baseHex;
+          pCtx.beginPath(); pCtx.arc(x, y, step * 0.44, 0, Math.PI * 2); pCtx.fill();
+          pCtx.strokeStyle = 'rgba(255,255,255,0.55)'; pCtx.lineWidth = 1;
+          pCtx.beginPath(); pCtx.arc(x - 1.5, y - 1.5, step * 0.22, 0, Math.PI); pCtx.stroke();
+        }
+      }
+    } else if (style === 'rhombus') {
+      const s = 20;
+      for (let y = 0; y < size + s; y += s) {
+        for (let x = 0; x < size + s; x += s) {
+          pCtx.fillStyle = ((x + y) / s) % 2 === 0 ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.14)';
+          pCtx.beginPath();
+          pCtx.moveTo(x, y - s / 2); pCtx.lineTo(x + s / 2, y);
+          pCtx.lineTo(x, y + s / 2); pCtx.lineTo(x - s / 2, y);
+          pCtx.closePath(); pCtx.fill();
+          pCtx.strokeStyle = 'rgba(255,255,255,0.35)'; pCtx.lineWidth = 1; pCtx.stroke();
+        }
+      }
+    } else if (style === 'stained') {
+      const pts = [[0,0],[80,20],[160,0],[30,90],[110,85],[160,100],[0,160],[75,150],[160,160]];
+      const tris = [[0,1,3],[1,2,4],[1,4,3],[2,5,4],[3,4,7],[3,7,6],[4,5,8],[4,8,7]];
+      tris.forEach((t, idx) => {
+        pCtx.fillStyle = idx % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)';
+        pCtx.beginPath();
+        pCtx.moveTo(pts[t[0]][0], pts[t[0]][1]);
+        pCtx.lineTo(pts[t[1]][0], pts[t[1]][1]);
+        pCtx.lineTo(pts[t[2]][0], pts[t[2]][1]);
+        pCtx.closePath(); pCtx.fill();
+        pCtx.strokeStyle = 'rgba(20,25,35,0.65)'; pCtx.lineWidth = 2.5; pCtx.stroke();
       });
-    } catch(e) {}
+    } else if (style === 'knit') {
+      const s = 16;
+      for (let y = 0; y < size; y += s) {
+        for (let x = 0; x < size; x += s) {
+          pCtx.strokeStyle = 'rgba(255,255,255,0.35)'; pCtx.lineWidth = 2;
+          pCtx.beginPath(); pCtx.moveTo(x + 2, y + 2); pCtx.lineTo(x + s / 2, y + s - 2); pCtx.stroke();
+          pCtx.strokeStyle = 'rgba(0,0,0,0.25)';
+          pCtx.beginPath(); pCtx.moveTo(x + s - 2, y + 2); pCtx.lineTo(x + s / 2, y + s - 2); pCtx.stroke();
+        }
+      }
+    } else if (style === 'emoji') {
+      pCtx.font = '18px Arial';
+      pCtx.textAlign = 'center';
+      pCtx.textBaseline = 'middle';
+      for (let y = 14; y < size; y += 26) {
+        for (let x = 14; x < size; x += 26) {
+          pCtx.fillText(currentEmoji, x + (y % 52 === 14 ? 0 : 12), y);
+        }
+      }
+    }
+    return cCtx.createPattern(pCanvas, 'repeat');
   }
 
-  buildBoard(defaultPalette, defaultPattern);
+  function executeFloodFill(sx, sy) {
+    const w = colorCanvas.width, h = colorCanvas.height;
+    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+    const lineData = lCtx.getImageData(0, 0, w, h).data;
+    if (lineData[(sy * w + sx) * 4 + 3] > 140) return;
+    pushHistory();
+
+    const mask = new Uint8Array(w * h);
+    const stack = [[sx, sy]];
+    mask[sy * w + sx] = 1;
+
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      const neighbors = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+      for (let i = 0; i < 4; i++) {
+        const nx = neighbors[i][0], ny = neighbors[i][1];
+        if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+          const idx = ny * w + nx;
+          if (!mask[idx] && lineData[idx * 4 + 3] < 130) {
+            mask[idx] = 1;
+            stack.push([nx, ny]);
+          }
+        }
+      }
+    }
+
+    const expanded = new Uint8Array(mask);
+    for (let pass = 0; pass < 2; pass++) {
+      const src = pass === 0 ? mask : expanded;
+      const dst = pass === 0 ? expanded : new Uint8Array(expanded);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          if (!src[idx] && (src[idx - 1] || src[idx + 1] || src[idx - w] || src[idx + w])) {
+            dst[idx] = 1;
+          }
+        }
+      }
+      if (pass === 1) expanded.set(dst);
+    }
+
+    const patCanvas = document.createElement('canvas');
+    patCanvas.width = w; patCanvas.height = h;
+    const patCtx = patCanvas.getContext('2d');
+    if (currentFillStyle === 'solid' && activeColorObj.type === 'solid') {
+      patCtx.fillStyle = activeColorObj.hex;
+    } else {
+      patCtx.fillStyle = createTexturePattern(currentFillStyle, activeColorObj);
+    }
+    patCtx.fillRect(0, 0, w, h);
+
+    const patData = patCtx.getImageData(0, 0, w, h).data;
+    const targetImg = cCtx.getImageData(0, 0, w, h);
+    const tData = targetImg.data;
+
+    for (let i = 0; i < expanded.length; i++) {
+      if (expanded[i]) {
+        const p = i * 4;
+        tData[p] = patData[p];
+        tData[p + 1] = patData[p + 1];
+        tData[p + 2] = patData[p + 2];
+        tData[p + 3] = 255;
+      }
+    }
+    cCtx.putImageData(targetImg, 0, 0);
+    saveCurrentWork();
+  }
+
+  function pushHistory() {
+    if (history.length > 18) history.shift();
+    history.push(cCtx.getImageData(0, 0, colorCanvas.width, colorCanvas.height));
+  }
+
+  document.getElementById('undoBtn').onclick = () => {
+    if (history.length > 1) {
+      history.pop();
+      cCtx.putImageData(history[history.length - 1], 0, 0);
+      saveCurrentWork();
+      showToast('Действие отменено');
+    }
+  };
+
+  document.getElementById('savePngBtn').onclick = () => {
+    const out = document.createElement('canvas');
+    out.width = colorCanvas.width; out.height = colorCanvas.height;
+    const oCtx = out.getContext('2d');
+    oCtx.drawImage(colorCanvas, 0, 0);
+    oCtx.drawImage(lineCanvas, 0, 0);
+    const link = document.createElement('a');
+    link.download = (currentItem ? currentItem.title : 'yakutia-art') + '.png';
+    link.href = out.toDataURL('image/png');
+    link.click();
+    showToast('Сохранено в PNG!');
+  };
+
+  function updateZoom() {
+    zoomLayer.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    document.getElementById('zoomStatus').textContent = `Масштаб: ${Math.round(scale * 100)}%`;
+  }
+
+  function screenToCanvas(clientX, clientY) {
+    const rect = colorCanvas.getBoundingClientRect();
+    return {
+      x: Math.floor((clientX - rect.left) * (colorCanvas.width / rect.width)),
+      y: Math.floor((clientY - rect.top) * (colorCanvas.height / rect.height))
+    };
+  }
+
+  function showReticle(clientX, clientY) {
+    reticle.style.display = 'block';
+    reticle.style.left = clientX + 'px';
+    reticle.style.top = (clientY - OFFSET_Y) + 'px';
+  }
+
+  function hideReticle() { reticle.style.display = 'none'; }
+
+  stage.addEventListener('pointerdown', (e) => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      isAiming = false;
+      isMicroDrawing = false;
+      hideReticle();
+      const pts = Array.from(pointers.values());
+      initialPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      initialScale = scale;
+      lastMidX = (pts[0].x + pts[1].x) / 2;
+      lastMidY = (pts[0].y + pts[1].y) / 2;
+      return;
+    }
+    if (pointers.size === 1) {
+      movedSinceDown = false;
+      if (currentTool === 'fill') {
+        isAiming = true;
+        showReticle(e.clientX, e.clientY);
+      } else if (currentTool === 'micro' || currentTool === 'liner') {
+        isMicroDrawing = true;
+        pushHistory();
+        showReticle(e.clientX, e.clientY);
+        const pt = screenToCanvas(e.clientX, e.clientY - OFFSET_Y);
+        const targetCtx = currentTool === 'liner' ? lCtx : cCtx;
+        targetCtx.beginPath();
+        targetCtx.moveTo(pt.x, pt.y);
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.lineWidth = currentTool === 'liner' ? 3 : 4;
+        targetCtx.strokeStyle = currentTool === 'liner' ? '#121216'
+          : (activeColorObj.type === 'gem' ? activeColorObj.gem.base : activeColorObj.hex);
+        targetCtx.lineTo(pt.x, pt.y);
+        targetCtx.stroke();
+      }
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      if (initialPinchDist > 0) {
+        scale = Math.min(10, Math.max(0.8, initialScale * (dist / initialPinchDist)));
+      }
+      panX += midX - lastMidX;
+      panY += midY - lastMidY;
+      lastMidX = midX;
+      lastMidY = midY;
+      updateZoom();
+      return;
+    }
+    if (pointers.size === 1) {
+      if (isAiming) {
+        showReticle(e.clientX, e.clientY);
+      } else if (isMicroDrawing) {
+        showReticle(e.clientX, e.clientY);
+        const pt = screenToCanvas(e.clientX, e.clientY - OFFSET_Y);
+        const targetCtx = currentTool === 'liner' ? lCtx : cCtx;
+        targetCtx.lineTo(pt.x, pt.y);
+        targetCtx.stroke();
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (pointers.has(e.pointerId)) {
+      if (pointers.size === 1 && isAiming && currentTool === 'fill') {
+        const pt = screenToCanvas(e.clientX, e.clientY - OFFSET_Y);
+        executeFloodFill(pt.x, pt.y);
+      }
+      if (isMicroDrawing) saveCurrentWork();
+      pointers.delete(e.pointerId);
+    }
+    if (pointers.size === 0) {
+      isAiming = false;
+      isMicroDrawing = false;
+      hideReticle();
+    }
+  });
+
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    scale = Math.min(10, Math.max(0.8, scale + (e.deltaY < 0 ? 0.3 : -0.3)));
+    if (scale <= 1) { panX = 0; panY = 0; }
+    updateZoom();
+  }, { passive: false });
+
+  document.querySelectorAll('.tool-chip[data-tool]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tool-chip[data-tool]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTool = btn.dataset.tool;
+    };
+  });
+
+  const fillStyleSelect = document.getElementById('fillStyleSelect');
+  const emojiBar = document.getElementById('emojiBar');
+
+  fillStyleSelect.onchange = () => {
+    currentFillStyle = fillStyleSelect.value;
+    emojiBar.classList.toggle('show', currentFillStyle === 'emoji');
+    document.querySelectorAll('.tool-chip[data-tool]').forEach(b =>
+      b.classList.toggle('active', b.dataset.tool === 'fill'));
+    currentTool = 'fill';
+  };
+
+  document.querySelectorAll('.em-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.em-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentEmoji = btn.dataset.em;
+    };
+  });
+
+  document.getElementById('customEmojiInput').oninput = (e) => {
+    if (e.target.value.trim()) {
+      currentEmoji = e.target.value.trim();
+      document.querySelectorAll('.em-btn').forEach(b => b.classList.remove('active'));
+    }
+  };
+
+  function renderPalette(mode) {
+    const list = document.getElementById('swatchList');
+    list.innerHTML = '';
+    if (mode === 'classic') {
+      CLASSIC_COLORS.forEach((hex) => {
+        const el = document.createElement('div');
+        el.className = 'swatch' + (activeColorObj.type === 'solid' && activeColorObj.hex === hex ? ' active' : '');
+        el.style.background = hex;
+        el.onclick = () => {
+          activeColorObj = { type: 'solid', hex };
+          renderPalette('classic');
+        };
+        list.appendChild(el);
+      });
+    } else {
+      GEM_COLORS.forEach((gem) => {
+        const el = document.createElement('div');
+        el.className = 'swatch' + (activeColorObj.type === 'gem' && activeColorObj.gem.name === gem.name ? ' active' : '');
+        el.style.background = `linear-gradient(135deg, ${gem.c1}, ${gem.c2}, ${gem.c3})`;
+        el.title = gem.name;
+        el.onclick = () => {
+          activeColorObj = { type: 'gem', gem };
+          showToast(gem.name);
+          renderPalette('gems');
+        };
+        list.appendChild(el);
+      });
+    }
+  }
+
+  document.querySelectorAll('.pal-tab').forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll('.pal-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderPalette(tab.dataset.pal);
+    };
+  });
+
+  document.getElementById('pickerInput').oninput = (e) => {
+    activeColorObj = { type: 'solid', hex: e.target.value };
+    renderPalette('classic');
+  };
+
+  renderPalette('classic');
+  renderGallery();
+})();
 </script>
 </body>
 </html>

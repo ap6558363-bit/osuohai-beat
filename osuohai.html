@@ -16,7 +16,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 10px 14px;
+    padding: 8px 10px 12px;
     overflow: hidden;
     transition: background 0.8s;
   }
@@ -24,14 +24,15 @@
   
   #bg-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
-  header { text-align: center; z-index: 10; width: 100%; margin-top: 10px; }
-  .top-row { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto; }
-  h1 { margin: 0; font-size: 17px; color: #ffbe55; text-shadow: 0 0 10px rgba(255,190,85,0.5); }
+  header { text-align: center; z-index: 10; width: 100%; margin-top: 4px; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; max-width: 600px; margin: 0 auto; gap: 6px; }
+  h1 { margin: 0; font-size: 16px; color: #ffbe55; text-shadow: 0 0 10px rgba(255,190,85,0.5); }
 
   .pill-btn {
     background: rgba(15, 23, 42, 0.85); border: 1px solid #ffbe55; color: #ffbe55;
-    font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 10px; cursor: pointer;
+    font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 10px; cursor: pointer;
   }
+  .pill-btn.sound-on { background: #10b981; border-color: #10b981; color: #052e16; }
 
   .pack-tabs {
     display: flex; justify-content: center; gap: 5px; margin-top: 6px;
@@ -47,10 +48,10 @@
 
   #status { font-size: 11px; color: #ffbe55; margin-top: 4px; text-align: center; min-height: 15px; z-index: 10; }
 
-  .meadow { position: relative; width: 100%; max-width: 600px; height: 420px; touch-action: none; z-index: 5; }
+  .meadow { position: relative; width: 100%; max-width: 600px; height: 365px; touch-action: none; z-index: 5; }
   
   .dance-ring {
-    position: absolute; left: 50%; top: 52%; width: 235px; height: 185px;
+    position: absolute; left: 50%; top: 52%; width: 225px; height: 175px;
     transform: translate(-50%, -50%); border: 2px dashed rgba(255, 190, 85, 0.25);
     border-radius: 50%; pointer-events: none;
   }
@@ -65,17 +66,17 @@
 
   .center-hub { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; z-index: 6; }
   .fire-circle {
-    width: 56px; height: 56px; border-radius: 50%;
+    width: 54px; height: 54px; border-radius: 50%;
     background: radial-gradient(circle, #ff8800 0%, #992600 70%, #2a0a00 100%);
     border: 2px solid #ffae42; display: flex; align-items: center; justify-content: center;
-    font-size: 26px; box-shadow: 0 0 22px rgba(255, 115, 0, 0.4); cursor: pointer;
-    transition: box-shadow 0.3s;
+    font-size: 24px; box-shadow: 0 0 22px rgba(255, 115, 0, 0.4); cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.1s;
   }
   .fire-circle.active { box-shadow: 0 0 50px rgba(255, 160, 0, 1); animation: fireFlicker 0.28s infinite alternate; }
   .choroon-btn {
-    width: 38px; height: 38px; border-radius: 50%; background: rgba(120, 53, 15, 0.9);
+    width: 36px; height: 36px; border-radius: 50%; background: rgba(120, 53, 15, 0.9);
     border: 1.5px solid #fbbf24; display: flex; align-items: center; justify-content: center;
-    font-size: 18px; cursor: pointer;
+    font-size: 16px; cursor: pointer;
   }
   @keyframes fireFlicker { 0% { transform: scale(1); } 100% { transform: scale(1.09); } }
 
@@ -90,16 +91,24 @@
   .char-unit.outside { opacity: 0.78; filter: grayscale(30%); }
   .char-unit.inside  { opacity: 1; filter: grayscale(0%); z-index: 8; }
 
+  .char-unit.drop-hover .sprite-wrap {
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 14px #0be881);
+  }
+  .char-unit.drop-hover .fallback-box {
+    border-color: #0be881 !important;
+  }
+
   .char-unit.leader::after {
-    content: '👑'; position: absolute; top: -18px; font-size: 16px;
+    content: '👑'; position: absolute; top: -18px; font-size: 15px;
     filter: drop-shadow(0 0 4px rgba(255,190,85,0.8));
     animation: crownBob 1s ease-in-out infinite alternate; pointer-events: none;
   }
   @keyframes crownBob { from { transform: translateY(0); } to { transform: translateY(-2px); } }
 
   .sprite-wrap {
-    width: 62px; height: 74px; display: flex; align-items: center; justify-content: center;
-    position: relative; transform-origin: bottom center;
+    width: 60px; height: 70px; display: flex; align-items: center; justify-content: center;
+    position: relative; transform-origin: bottom center; transition: transform 0.15s;
   }
 
   .char-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.6)); pointer-events: none; }
@@ -111,33 +120,72 @@
   }
   .char-unit.inside .fallback-box { border-color: #ffbe55; box-shadow: 0 0 15px rgba(255, 190, 85, 0.65); }
 
-  /* Анимация танца */
+  .inst-badge {
+    position: absolute; bottom: -2px; right: 2px;
+    background: #0f172a; border: 1.5px solid #ffbe55;
+    border-radius: 50%; width: 21px; height: 21px;
+    font-size: 11px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.8); z-index: 12; pointer-events: none;
+  }
+  .timbre-tag {
+    font-size: 8px; font-weight: bold; text-transform: uppercase;
+    padding: 1px 4px; border-radius: 4px; margin-top: 1px;
+    background: rgba(15, 23, 42, 0.85); color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.1); pointer-events: none;
+  }
+  .char-unit.inside .timbre-tag { color: #ffbe55; border-color: rgba(255,190,85,0.45); }
+
   .char-unit.inside .sprite-wrap { animation: osuohaiStep var(--dance-speed, 0.52s) infinite alternate ease-in-out; }
   .char-unit.mood-angry .sprite-wrap { animation: shakeAngry 0.16s infinite !important; filter: drop-shadow(0 0 10px #ef4444); }
   .char-unit.mood-sad .sprite-wrap { transform: scaleY(0.82) translateY(6px) !important; animation: none !important; filter: drop-shadow(0 0 10px #38bdf8); }
   .char-unit.mood-hm .sprite-wrap { transform: rotate(-18deg) scaleX(0.85) !important; animation: none !important; filter: drop-shadow(0 0 10px #a855f7); }
 
-  /* Анимация ТОПОТА (рывок вниз) */
   .char-unit.stomping .sprite-wrap {
     animation: stompAnim 0.2s cubic-bezier(0.1, 0.8, 0.3, 1) !important;
   }
   @keyframes stompAnim {
-    0% { transform: scaleY(0.7) scaleX(1.3) translateY(10px); }
+    0% { transform: scaleY(0.72) scaleX(1.25) translateY(8px); }
     100% { transform: scaleY(1) scaleX(1) translateY(0); }
   }
 
   .pattern { width: 22px; height: 3px; background: repeating-linear-gradient(90deg, #ffbe55 0 4px, transparent 4px 8px); margin-top: 3px; border-radius: 2px; }
-  .num-head { font-size: 18px; font-weight: 800; color: #fff; line-height: 1; }
+  .num-head { font-size: 17px; font-weight: 800; color: #fff; line-height: 1; }
   .vol-tag { position: absolute; top: -16px; background: #ffbe55; color: #0f172a; font-size: 9px; font-weight: bold; padding: 1px 5px; border-radius: 6px; display: none; z-index: 15; }
   .char-unit.dragging .vol-tag { display: block; }
 
   @keyframes osuohaiStep { 0% { transform: translateY(0) rotate(-3deg) scaleY(var(--stretch, 1)); } 100% { transform: translateY(-6px) rotate(3deg) scaleY(var(--stretch, 1)); } }
   @keyframes shakeAngry { 0% { transform: translateX(-2px); } 100% { transform: translateX(2px); } }
 
-  .controls-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; z-index: 10; margin-bottom: 10px; }
-  button.main-btn { background: #ffbe55; color: #0f172a; border: none; padding: 10px 16px; font-size: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 0 #b45309; }
-  button.main-btn:active { transform: translateY(4px); box-shadow: none; }
-  button.sec-btn { background: #1e293b; color: #ffbe55; border: 1px solid #ffbe55; padding: 10px 16px; font-size: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+  .sound-dock {
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.92); padding: 7px 10px; border-radius: 14px;
+    border: 1px solid rgba(255, 190, 85, 0.35); z-index: 15;
+    max-width: 600px; width: 100%; margin-bottom: 6px;
+  }
+  .sound-token {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 48px; height: 48px; border-radius: 11px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 1.5px solid #ffbe55; cursor: grab; touch-action: none;
+    transition: transform 0.12s;
+  }
+  .sound-token:active { cursor: grabbing; transform: scale(0.92); }
+  .sound-token .ico { font-size: 18px; line-height: 1.1; }
+  .sound-token .lbl { font-size: 8px; font-weight: bold; color: #cbd5e1; margin-top: 2px; }
+
+  .drag-ghost {
+    position: fixed; pointer-events: none; z-index: 999;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(255, 190, 85, 0.95); color: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 8px 25px rgba(255, 190, 85, 0.85);
+    transform: translate(-50%, -50%);
+  }
+
+  .controls-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; z-index: 10; }
+  button.main-btn { background: #ffbe55; color: #0f172a; border: none; padding: 9px 14px; font-size: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; box-shadow: 0 3px 0 #b45309; }
+  button.main-btn:active { transform: translateY(3px); box-shadow: none; }
+  button.sec-btn { background: #1e293b; color: #ffbe55; border: 1px solid #ffbe55; padding: 9px 14px; font-size: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; }
   button.sec-btn:active { transform: scale(0.95); }
 
   .algys-modal { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.85); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 30; }
@@ -153,7 +201,10 @@
   <div class="top-row">
     <button class="pill-btn" onclick="location.href='index.html'">🏠 Меню</button>
     <h1>🔥 ОСУОХАЙ БИТ</h1>
-    <button class="pill-btn" id="weather-btn" onclick="toggleWeather()">❄️ -50°C</button>
+    <div style="display:flex; gap:4px;">
+      <button class="pill-btn" id="sound-btn" onclick="forceUnlockSound()">🔇 Звук</button>
+      <button class="pill-btn" id="weather-btn" onclick="toggleWeather()">❄️ -50°C</button>
+    </div>
   </div>
   <div class="pack-tabs">
     <button class="tab-btn active" id="tab-0" onclick="switchPack(0)">1 — 9</button>
@@ -161,7 +212,7 @@
     <button class="tab-btn" id="tab-2" onclick="switchPack(2)">🐾 Звери</button>
     <button class="tab-btn" id="tab-3" onclick="switchPack(3)">🎸 Музыка</button>
   </div>
-  <div id="status">Нажми на персонажа — он зайдет в круг и запоет!</div>
+  <div id="status">Нажми на героя или перетащи звук снизу на него!</div>
 </header>
 
 <div class="meadow" id="meadow">
@@ -169,6 +220,37 @@
   <div class="center-hub">
     <div class="fire-circle" id="fire-btn" onclick="toggleFire()">🔥</div>
     <div class="choroon-btn" onclick="drinkKumys()" title="Кумыс">🥛</div>
+  </div>
+</div>
+
+<div class="sound-dock">
+  <div class="sound-token" data-inst="khomus" data-ico="🎶">
+    <div class="ico">🎶</div>
+    <div class="lbl">Хомус</div>
+  </div>
+  <div class="sound-token" data-inst="drum" data-ico="🥁">
+    <div class="ico">🥁</div>
+    <div class="lbl">Дүҥүр</div>
+  </div>
+  <div class="sound-token" data-inst="kyryympa" data-ico="🎻">
+    <div class="ico">🎻</div>
+    <div class="lbl">Кырыымпа</div>
+  </div>
+  <div class="sound-token" data-inst="bells" data-ico="🔔">
+    <div class="ico">🔔</div>
+    <div class="lbl">Бубенцы</div>
+  </div>
+  <div class="sound-token" data-inst="beatbox" data-ico="😎">
+    <div class="ico">😎</div>
+    <div class="lbl">Битбокс</div>
+  </div>
+  <div class="sound-token" data-inst="toyuk" data-ico="🗣">
+    <div class="ico">🗣</div>
+    <div class="lbl">Тойук</div>
+  </div>
+  <div class="sound-token" data-inst="mp3" data-ico="🎤">
+    <div class="ico">🎤</div>
+    <div class="lbl">Свой MP3</div>
   </div>
 </div>
 
@@ -189,8 +271,48 @@
 <script>
   let running = true;
   let audioCtx = null;
+  let audioUnlocked = false;
   let fireActive = false, fireNode = null;
   let isSummer = false;
+
+  // ─── ГАРАНТИРОВАННАЯ РАЗБЛОКИРОВКА ЗВУКА В БРАУЗЕРЕ ───
+  function unlockAudioSync() {
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        setInterval(playSynthStep, BEAT_MS / 4);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (!audioUnlocked && audioCtx.state === 'running') {
+        // Проигрываем тихий буфер для iOS Safari и WebView
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+        audioUnlocked = true;
+        const btn = document.getElementById('sound-btn');
+        if (btn) {
+          btn.innerText = '🔊 Звук';
+          btn.classList.add('sound-on');
+        }
+      }
+    } catch (e) {}
+  }
+
+  function forceUnlockSound() {
+    unlockAudioSync();
+    playTone(587.33, 'triangle', 0.15);
+    setStatus('🔊 Звук включён! Нажимай на персонажей или перетаскивай инструменты');
+  }
+
+  // Перехватываем любое первое касание на странице
+  ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, unlockAudioSync, { passive: true });
+  });
 
   // ─── ФОНОВЫЕ ЭФФЕКТЫ ───
   const bgCanvas = document.getElementById('bg-canvas');
@@ -200,14 +322,20 @@
   addEventListener('resize', resizeBg); resizeBg();
 
   let bgStars = [];
-  for(let i=0; i<50; i++) bgStars.push({ x: Math.random()*bw, y: Math.random()*bh*0.8, s: Math.random()*2+0.5, p: Math.random()*Math.PI*2 });
+  for (let i = 0; i < 50; i++) {
+    bgStars.push({
+      x: Math.random() * bw,
+      y: Math.random() * bh * 0.8,
+      s: Math.random() * 2 + 0.5,
+      p: Math.random() * Math.PI * 2
+    });
+  }
 
   function drawBg() {
     bgCtx.clearRect(0, 0, bw, bh);
-    
     bgCtx.fillStyle = 'rgba(255,255,255,0.7)';
     bgStars.forEach(s => {
-      let alpha = Math.abs(Math.sin(Date.now()/1000 + s.p)) * 0.6 + 0.2;
+      let alpha = Math.abs(Math.sin(Date.now() / 1000 + s.p)) * 0.6 + 0.2;
       bgCtx.globalAlpha = alpha;
       bgCtx.fillRect(s.x, s.y, s.s, s.s);
     });
@@ -216,16 +344,16 @@
     let time = Date.now() / 3000;
     bgCtx.fillStyle = 'rgba(16, 185, 129, 0.1)';
     bgCtx.beginPath(); bgCtx.moveTo(0, bh);
-    for(let x=0; x<=bw; x+=50) {
-      let y = bh * 0.4 + Math.sin(x*0.005 + time) * 100 - 100;
+    for (let x = 0; x <= bw; x += 50) {
+      let y = bh * 0.4 + Math.sin(x * 0.005 + time) * 100 - 100;
       bgCtx.lineTo(x, y);
     }
     bgCtx.lineTo(bw, bh); bgCtx.fill();
 
     bgCtx.fillStyle = 'rgba(139, 92, 246, 0.08)';
     bgCtx.beginPath(); bgCtx.moveTo(0, bh);
-    for(let x=0; x<=bw; x+=50) {
-      let y = bh * 0.3 + Math.cos(x*0.003 - time*1.5) * 80 - 50;
+    for (let x = 0; x <= bw; x += 50) {
+      let y = bh * 0.3 + Math.cos(x * 0.003 - time * 1.5) * 80 - 50;
       bgCtx.lineTo(x, y);
     }
     bgCtx.lineTo(bw, bh); bgCtx.fill();
@@ -234,26 +362,46 @@
   }
   drawBg();
 
-  // ─── ОСНОВНАЯ ЛОГИКА ───
+  // ─── ТЕМБРАЛЬНЫЕ ПРОФИЛИ ПЕРСОНАЖЕЙ ───
+  const timbreProfiles = [
+    { name: 'Бас',     pitchMult: 0.5,  mp3Rate: 0.84, filterQ: 5,  wave: 'sawtooth' },
+    { name: 'Баритон', pitchMult: 0.75, mp3Rate: 0.92, filterQ: 7,  wave: 'triangle' },
+    { name: 'Тенор',   pitchMult: 1.0,  mp3Rate: 1.0,  filterQ: 9,  wave: 'triangle' },
+    { name: 'Альт',    pitchMult: 1.5,  mp3Rate: 1.12, filterQ: 12, wave: 'sine' },
+    { name: 'Сопрано', pitchMult: 2.0,  mp3Rate: 1.25, filterQ: 14, wave: 'sine' }
+  ];
+
+  const instMeta = {
+    khomus:   { ico: '🎶', name: 'Хомус' },
+    drum:     { ico: '🥁', name: 'Дүҥүр' },
+    kyryympa: { ico: '🎻', name: 'Кырыымпа' },
+    bells:    { ico: '🔔', name: 'Бубенцы' },
+    beatbox:  { ico: '😎', name: 'Битбокс' },
+    toyuk:    { ico: '🗣', name: 'Тойук' },
+    mp3:      { ico: '🎤', name: 'Свой MP3' }
+  };
+
   const moods = ['angry', 'sad', 'hm'];
   const nums = [1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17];
-  
+
   const characters = nums.map((n, idx) => ({
-    id: String(n), label: String(n), file: `${n}.mp3`, synth: null,
-    pack: idx < 9 ? 0 : 1, personality: moods[idx % 3]
+    id: String(n), label: String(n), file: `${n}.mp3`,
+    synth: 'mp3',
+    pack: idx < 9 ? 0 : 1, personality: moods[idx % 3],
+    timbre: timbreProfiles[idx % timbreProfiles.length]
   }));
 
   const extraChars = [
-    { id: 'dog', label: '🐶', file: null, synth: 'dog', pack: 2, personality: 'angry' },
-    { id: 'cat', label: '🐱', file: null, synth: 'cat', pack: 2, personality: 'hm' },
-    { id: 'horse', label: '🐴', file: null, synth: 'horse', pack: 2, personality: 'sad' },
-    { id: 'wolf', label: '🐺', file: null, synth: 'wolf', pack: 2, personality: 'angry' },
-    { id: 'car', label: '🚗', file: null, synth: 'car', pack: 2, personality: 'hm' },
-    { id: 'ukulele', label: '🎸', file: null, synth: 'ukulele', pack: 3, personality: 'sad' },
-    { id: 'palochki', label: '🥢', file: null, synth: 'palochki', pack: 3, personality: 'hm' },
-    { id: 'khomus', label: '🎶', file: null, synth: 'khomus', pack: 3, personality: 'sad' },
-    { id: 'beatbox', label: '😎', file: null, synth: 'beatbox', pack: 3, personality: 'angry' },
-    { id: 'bells', label: '🔔', file: null, synth: 'bells', pack: 3, personality: 'hm' }
+    { id: 'dog',     label: '🐶', file: null, synth: 'dog',     pack: 2, personality: 'angry', timbre: timbreProfiles[0] },
+    { id: 'cat',     label: '🐱', file: null, synth: 'cat',     pack: 2, personality: 'hm',    timbre: timbreProfiles[1] },
+    { id: 'horse',   label: '🐴', file: null, synth: 'horse',   pack: 2, personality: 'sad',   timbre: timbreProfiles[2] },
+    { id: 'wolf',    label: '🐺', file: null, synth: 'wolf',    pack: 2, personality: 'angry', timbre: timbreProfiles[3] },
+    { id: 'car',     label: '🚗', file: null, synth: 'car',     pack: 2, personality: 'hm',    timbre: timbreProfiles[4] },
+    { id: 'ukulele', label: '🎸', file: null, synth: 'kyryympa', pack: 3, personality: 'sad',  timbre: timbreProfiles[2] },
+    { id: 'palochki',label: '🥢', file: null, synth: 'bells',   pack: 3, personality: 'hm',    timbre: timbreProfiles[3] },
+    { id: 'khomus',  label: '🎶', file: null, synth: 'khomus',  pack: 3, personality: 'sad',   timbre: timbreProfiles[1] },
+    { id: 'beatbox', label: '😎', file: null, synth: 'beatbox', pack: 3, personality: 'angry', timbre: timbreProfiles[0] },
+    { id: 'bells',   label: '🔔', file: null, synth: 'bells',   pack: 3, personality: 'hm',    timbre: timbreProfiles[4] }
   ];
   characters.push(...extraChars);
 
@@ -265,10 +413,10 @@
   const clickCounts = new Array(total).fill(0);
   const lastClickTime = new Array(total).fill(0);
   const hasSprite = new Array(total).fill(false);
-  
+
   let currentPack = 0, stepIndex = 0, mouthOpen = false;
   let fireParticles = [];
-  
+
   const BPM = 115;
   const BEAT_MS = 60000 / BPM;
   let lastStompTime = 0;
@@ -281,6 +429,11 @@
 
   const meadow = document.getElementById('meadow');
   const danceRing = document.getElementById('dance-ring');
+
+  function getBadgeIcon(ch) {
+    if (instMeta[ch.synth]) return instMeta[ch.synth].ico;
+    return ch.label;
+  }
 
   characters.forEach((ch, i) => {
     const packList = characters.filter(c => c.pack === ch.pack);
@@ -295,12 +448,14 @@
     if (ch.file) {
       const audio = new Audio(ch.file);
       audio.loop = true; audio.preload = 'auto';
+      audio.playbackRate = ch.timbre.mp3Rate;
       audioEls[i] = audio;
     }
 
     const el = document.createElement('div');
     el.className = 'char-unit outside' + (ch.pack !== 0 ? ' hidden-pack' : '');
     el.id = 'unit-' + i;
+    el.dataset.idx = i;
     el.style.left = ch.outX + '%'; el.style.top = ch.outY + '%';
     el.innerHTML = `
       <div class="vol-tag" id="vol-${i}">85%</div>
@@ -312,10 +467,89 @@
           <div class="num-head" id="head-${i}">${ch.label}</div>
           <div class="pattern"></div>
         </div>
+        <div class="inst-badge" id="badge-${i}">${getBadgeIcon(ch)}</div>
       </div>
+      <div class="timbre-tag">${ch.timbre.name}</div>
     `;
     meadow.appendChild(el);
     setupInteractions(el, i);
+  });
+
+  // ─── ПЕРЕТАСКИВАНИЕ ИНСТРУМЕНТА СНИЗУ НА ПЕРСОНАЖА ───
+  let dragInst = null;
+  let dragGhost = null;
+  let hoveredUnit = null;
+
+  document.querySelectorAll('.sound-token').forEach(token => {
+    token.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      unlockAudioSync();
+      dragInst = token.dataset.inst;
+      const ico = token.dataset.ico;
+      if (dragInst !== 'mp3') {
+        playHarmonicStep(dragInst, 1.0, 0.85, 0);
+      }
+      dragGhost = document.createElement('div');
+      dragGhost.className = 'drag-ghost';
+      dragGhost.innerText = ico;
+      dragGhost.style.left = e.clientX + 'px';
+      dragGhost.style.top  = e.clientY + 'px';
+      document.body.appendChild(dragGhost);
+    });
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragGhost) return;
+    dragGhost.style.left = e.clientX + 'px';
+    dragGhost.style.top  = e.clientY + 'px';
+    dragGhost.style.display = 'none';
+    const elemUnder = document.elementFromPoint(e.clientX, e.clientY);
+    dragGhost.style.display = 'flex';
+    const unit = elemUnder ? elemUnder.closest('.char-unit') : null;
+    if (hoveredUnit && hoveredUnit !== unit) {
+      hoveredUnit.classList.remove('drop-hover');
+    }
+    if (unit) {
+      unit.classList.add('drop-hover');
+      hoveredUnit = unit;
+    } else {
+      hoveredUnit = null;
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!dragGhost) return;
+    dragGhost.remove();
+    dragGhost = null;
+    if (hoveredUnit && dragInst) {
+      const i = parseInt(hoveredUnit.dataset.idx, 10);
+      hoveredUnit.classList.remove('drop-hover');
+      calmDown(i);
+      const ch = characters[i];
+      if (dragInst === 'mp3' && !ch.file) {
+        setStatus(`⚠️ У персонажа ${ch.label} нет MP3 файла, оставлен синтез`);
+      } else {
+        ch.synth = dragInst;
+        document.getElementById('badge-' + i).innerText = instMeta[dragInst].ico;
+        if (activeSlots[i]) {
+          if (dragInst === 'mp3' && audioEls[i]) {
+            audioEls[i].currentTime = 0;
+            audioEls[i].volume = volumes[i];
+            audioEls[i].playbackRate = ch.timbre.mp3Rate;
+            audioEls[i].play().catch(() => setStatus(`⚠️ Загрузи ${ch.file} в папку`));
+          } else if (audioEls[i]) {
+            audioEls[i].pause();
+          }
+          playHarmonicStep(dragInst, ch.timbre.pitchMult, volumes[i], 0, ch.timbre);
+          setStatus(`🎶 ${ch.label} (${ch.timbre.name}) теперь исполняет: ${instMeta[dragInst].name}`);
+        } else {
+          toggleChar(i);
+          setStatus(`🎶 ${ch.label} (${ch.timbre.name}) зашёл в круг с: ${instMeta[dragInst].name}`);
+        }
+      }
+    }
+    hoveredUnit = null;
+    dragInst = null;
   });
 
   // 🌀 ХОРОВОД И ТОПОТ
@@ -324,7 +558,7 @@
 
   function orbitLoop() {
     const now = performance.now();
-    const dt  = Math.min(now - lastFrame, 100);
+    const dt = Math.min(now - lastFrame, 100);
     lastFrame = now;
 
     orbitPhase += orbitDir * ORBIT_SPEED * (dt / 1000);
@@ -333,14 +567,14 @@
       orbitDir *= -1;
       lastReverse = now;
       danceRing.classList.toggle('reverse', orbitDir < 0);
-      if(orbitDir > 0) setStatus('🔄 Хоровод идёт по солнцу!');
-      else setStatus('↩️ Хоровод идёт против солнца!');
+      if (activeSlots.some(Boolean)) {
+        setStatus(orbitDir > 0 ? '🔄 Хоровод идёт по солнцу!' : '↩️ Хоровод идёт против солнца!');
+      }
     }
 
     if (now - lastStompTime > BEAT_MS) {
       lastStompTime = now;
-      const activeCount = activeSlots.filter(x => x).length;
-      if (activeCount > 0) {
+      if (activeSlots.some(Boolean)) {
         doStomp();
       }
     }
@@ -353,9 +587,9 @@
       const el = document.getElementById('unit-' + i);
       if (!el || el.classList.contains('dragging')) return;
 
-      const angle  = ch.baseAngle + orbitPhase;
+      const angle = ch.baseAngle + orbitPhase;
       const wobble = Math.sin(now / 380 + i) * 1.1;
-      const r      = ORBIT_RADIUS + wobble;
+      const r = ORBIT_RADIUS + wobble;
       const x = 50 + r * Math.cos(angle);
       const y = 52 + r * 0.82 * Math.sin(angle);
 
@@ -371,16 +605,14 @@
   }
 
   function doStomp() {
-    if (audioCtx) {
-      synthTone(0.6, 120, 30, 0.15, 'sine');
+    if (audioCtx && audioCtx.state === 'running') {
+      synthTone(0.45, 110, 32, 0.14, 'sine');
     }
-    
     document.querySelectorAll('.char-unit.inside').forEach(el => {
       el.classList.remove('stomping');
       void el.offsetWidth;
       el.classList.add('stomping');
     });
-
     const fireBtn = document.getElementById('fire-btn');
     if (fireActive) {
       fireBtn.style.transform = 'scale(1.15)';
@@ -421,18 +653,18 @@
   // ─── ИСКРЫ ───
   function updateFireParticles(dt) {
     if (!fireActive) return;
-    
     const activeCount = activeSlots.filter(x => x).length;
     if (Math.random() < 0.4 + activeCount * 0.1) {
       fireParticles.push({
-        x: 50, y: 52, vx: (Math.random() - 0.5) * 0.1, vy: -0.15 - Math.random() * 0.1,
-        life: 1.0, size: Math.random() * 3 + 2, color: Math.random() > 0.5 ? '#ffbe55' : '#ef4444'
+        x: 0, y: 0,
+        vx: (Math.random() - 0.5) * 0.1, vy: -0.15 - Math.random() * 0.1,
+        life: 1.0, size: Math.random() * 3 + 2,
+        color: Math.random() > 0.5 ? '#ffbe55' : '#ef4444'
       });
     }
-
     for (let i = fireParticles.length - 1; i >= 0; i--) {
       const p = fireParticles[i];
-      p.x += p.vx * (dt/16); p.y += p.vy * (dt/16); p.life -= dt / 1000;
+      p.x += p.vx * (dt / 16); p.y += p.vy * (dt / 16); p.life -= dt / 1000;
       if (p.life <= 0) fireParticles.splice(i, 1);
     }
     drawFireCanvas();
@@ -450,10 +682,11 @@
     fctx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
     const cx = fireCanvas.width / 2;
     const cy = fireCanvas.height * 0.52;
-    
     fireParticles.forEach(p => {
       fctx.fillStyle = p.color; fctx.globalAlpha = p.life;
-      fctx.beginPath(); fctx.arc(cx + p.x * fireCanvas.width / 100, cy + p.y * fireCanvas.height / 100, p.size, 0, Math.PI*2); fctx.fill();
+      fctx.beginPath();
+      fctx.arc(cx + p.x * fireCanvas.width / 100, cy + p.y * fireCanvas.height / 100, p.size, 0, Math.PI * 2);
+      fctx.fill();
     });
     fctx.globalAlpha = 1;
   }
@@ -474,20 +707,23 @@
     characters.forEach((ch, i) => {
       if (activeSlots[i] && ch.pack === currentPack) {
         const el = document.getElementById('unit-' + i);
-        if (el) activeInPack.push({ i, x: parseFloat(el.style.left) * handCanvas.width / 100, y: parseFloat(el.style.top) * handCanvas.height / 100 });
+        if (el) activeInPack.push({
+          i,
+          x: parseFloat(el.style.left) * handCanvas.width / 100,
+          y: parseFloat(el.style.top)  * handCanvas.height / 100
+        });
       }
     });
 
     activeInPack.sort((a, b) => {
-        let angA = Math.atan2(a.y - handCanvas.height*0.52, a.x - handCanvas.width/2);
-        let angB = Math.atan2(b.y - handCanvas.height*0.52, b.x - handCanvas.width/2);
-        return angA - angB;
+      let angA = Math.atan2(a.y - handCanvas.height * 0.52, a.x - handCanvas.width / 2);
+      let angB = Math.atan2(b.y - handCanvas.height * 0.52, b.x - handCanvas.width / 2);
+      return angA - angB;
     });
 
     if (activeInPack.length > 1) {
       hctx.strokeStyle = 'rgba(255, 190, 85, 0.4)';
       hctx.lineWidth = 4; hctx.lineCap = 'round';
-      
       for (let i = 0; i < activeInPack.length; i++) {
         let p1 = activeInPack[i];
         let p2 = activeInPack[(i + 1) % activeInPack.length];
@@ -517,6 +753,7 @@
   }
 
   function drinkKumys() {
+    unlockAudioSync();
     document.documentElement.style.setProperty('--dance-speed', '0.25s');
     setStatus('🥛 Уруй-Айхал! Кумыс ускорил хоровод!');
     setTimeout(() => document.documentElement.style.setProperty('--dance-speed', '0.52s'), 8000);
@@ -524,9 +761,11 @@
   }
 
   function clapHands() {
+    unlockAudioSync();
     if (!fireActive) toggleFire();
     fireParticles.push(...Array(20).fill(0).map(() => ({
-      x: 50, y: 52, vx: (Math.random() - 0.5) * 0.5, vy: -Math.random() * 0.4,
+      x: 0, y: 0,
+      vx: (Math.random() - 0.5) * 0.5, vy: -Math.random() * 0.4,
       life: 1.0, size: Math.random() * 4 + 1, color: '#fff'
     })));
     playTone(400, 'square', 0.1);
@@ -539,11 +778,12 @@
     document.getElementById('algys-modal').classList.remove('hidden');
   }
 
-  // ─── ВЗАИМОДЕЙСТВИЕ ───
+  // ─── ВЗАИМОДЕЙСТВИЕ С ПЕРСОНАЖАМИ ───
   function setupInteractions(el, i) {
     let startY = 0, startX = 0, isDragging = false, petDistance = 0;
 
     const onStart = (e) => {
+      unlockAudioSync();
       const p = e.touches ? e.touches[0] : e;
       startY = p.clientY; startX = p.clientX; isDragging = false; petDistance = 0;
     };
@@ -557,7 +797,7 @@
         petDistance += dx; startX = p.clientX;
         if (petDistance > 50) {
           calmDown(i);
-          if (activeSlots[i] && audioEls[i]) audioEls[i].play().catch(() => {});
+          if (activeSlots[i] && characters[i].synth === 'mp3' && audioEls[i]) audioEls[i].play().catch(() => {});
           setStatus(`❤️ ${characters[i].label} оттаял и снова поет!`);
         }
         return;
@@ -618,7 +858,7 @@
 
       angryTimers[i] = setTimeout(() => {
         calmDown(i);
-        if (activeSlots[i] && audioEls[i]) audioEls[i].play().catch(() => {});
+        if (activeSlots[i] && ch.synth === 'mp3' && audioEls[i]) audioEls[i].play().catch(() => {});
       }, 5000);
       return;
     }
@@ -633,101 +873,131 @@
     if (hasSprite[i]) document.getElementById('img-' + i).src = `${characters[i].id}_idle.png`;
   }
 
-  async function toggleChar(i) {
-    await initAudio();
+  function toggleChar(i) {
+    unlockAudioSync();
     activeSlots[i] = !activeSlots[i];
     const el = document.getElementById('unit-' + i);
     const ch = characters[i];
     const audio = audioEls[i];
 
     if (activeSlots[i]) {
-      if (audio) {
+      if (ch.synth === 'mp3' && audio) {
         audio.currentTime = 0; audio.volume = volumes[i];
+        audio.playbackRate = ch.timbre.mp3Rate;
         audio.play().catch(() => setStatus(`⚠️ Загрузи ${ch.file} в папку`));
       } else if (ch.synth) {
-        playSynthForChar(ch, volumes[i]);
-        
-        setTimeout(() => {
-            let leftIdx = (i - 1 + total) % total;
-            let rightIdx = (i + 1) % total;
-            if (activeSlots[leftIdx]) playSynthForChar(ch, volumes[i] * 0.5, 1.5);
-            if (activeSlots[rightIdx]) playSynthForChar(ch, volumes[i] * 0.5, 2.0);
-        }, 250);
+        playHarmonicStep(ch.synth, ch.timbre.pitchMult, volumes[i], 0, ch.timbre);
       }
-      
       el.classList.remove('outside', 'hidden-pack');
       el.classList.add('inside', 'orbiting');
-      el.style.left = ch.inX + '%'; el.style.top  = ch.inY + '%';
+      el.style.left = ch.inX + '%'; el.style.top = ch.inY + '%';
       setTimeout(() => { el.style.transition = 'opacity 0.25s'; }, 500);
+      const instTitle = instMeta[ch.synth] ? instMeta[ch.synth].name : ch.label;
+      setStatus(`🎶 ${ch.label} (${ch.timbre.name}) — ${instTitle}`);
     } else {
       if (audio) { audio.pause(); audio.currentTime = 0; }
       el.classList.remove('inside', 'orbiting');
       el.classList.add('outside');
-      el.style.transition = ''; 
-      el.style.left = ch.outX + '%'; el.style.top  = ch.outY + '%';
+      el.style.transition = '';
+      el.style.left = ch.outX + '%'; el.style.top = ch.outY + '%';
       el.style.transform = 'translate(-50%, -50%)';
       if (ch.pack !== currentPack) el.classList.add('hidden-pack');
     }
     updateLeader();
   }
 
-  // ─── ЗВУК ───
-  async function initAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      setInterval(playSynthStep, BEAT_MS / 4);
-    }
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
-  }
-
-  function playSynthForChar(ch, v, pitchMult = 1) {
-    if (!ch.synth || !audioCtx) return;
-    if (ch.synth === 'dog')      synthTone(v, 220*pitchMult, 520*pitchMult, 0.14, 'sawtooth');
-    if (ch.synth === 'cat')      synthTone(v, 420*pitchMult, 640*pitchMult, 0.55, 'triangle');
-    if (ch.synth === 'horse')    synthTone(v, 680*pitchMult, 210*pitchMult, 0.65, 'sawtooth');
-    if (ch.synth === 'wolf')     synthTone(v, 240*pitchMult, 420*pitchMult, 0.95, 'sine');
-    if (ch.synth === 'car')      synthTone(v, 75*pitchMult, 125*pitchMult, 0.1, 'sawtooth');
-    if (ch.synth === 'ukulele')  synthTone(v * 0.6, 523*pitchMult, 392*pitchMult, 0.35, 'triangle');
-    if (ch.synth === 'palochki') synthTone(v, 1200*pitchMult, 800*pitchMult, 0.05, 'triangle');
-    if (ch.synth === 'khomus')   synthTone(v, 110*pitchMult, 880*pitchMult, 0.3, 'sawtooth', true);
-    if (ch.synth === 'beatbox')  synthTone(v, 150*pitchMult, 40*pitchMult, 0.13, 'sine');
-    if (ch.synth === 'bells')    synthTone(v * 0.5, 1046*pitchMult, 1046*pitchMult, 0.4, 'sine');
-  }
+  // ─── ЕДИНЫЙ ГАРМОНИЧНЫЙ ЗВУКОВОЙ ДВИЖОК (16 ШАГОВ БЕЗ БАРДАКА!) ───
+  const pentatonic = [440, 523.25, 587.33, 659.25, 783.99];
 
   function playSynthStep() {
-    if (!running || !audioCtx) return;
+    if (!running || !audioCtx || audioCtx.state !== 'running') return;
     const s = stepIndex % 16;
+
+    const activeVoices = new Map();
     characters.forEach((ch, i) => {
-      if (!activeSlots[i] || angryTimers[i] || !ch.synth) return;
-      const v = volumes[i];
-      if (ch.synth === 'dog'      && [3,11].includes(s))       synthTone(v, 220, 520, 0.14, 'sawtooth');
-      if (ch.synth === 'cat'      && s === 4)                 synthTone(v, 420, 640, 0.55, 'triangle');
-      if (ch.synth === 'horse'    && s === 0)                 synthTone(v, 680, 210, 0.65, 'sawtooth');
-      if (ch.synth === 'wolf'     && s === 8)                 synthTone(v, 240, 420, 0.95, 'sine');
-      if (ch.synth === 'car'      && [0,8].includes(s))       synthTone(v, 75, 125, 0.1, 'sawtooth');
-      if (ch.synth === 'ukulele'  && [0,6,12].includes(s))    synthTone(v * 0.6, 523, 392, 0.35, 'triangle');
-      if (ch.synth === 'palochki' && [2,6,10,14].includes(s)) synthTone(v, 1200, 800, 0.05, 'triangle');
-      if (ch.synth === 'khomus'   && s % 2 === 0)             synthTone(v, 110, 880, 0.25, 'sawtooth', true);
-      if (ch.synth === 'beatbox'  && [0,4,8,12].includes(s))  synthTone(v, 150, 40, 0.13, 'sine');
-      if (ch.synth === 'bells'    && [0,8].includes(s))       synthTone(v * 0.5, 1046, 1046, 0.4, 'sine');
+      if (!activeSlots[i] || angryTimers[i] || !ch.synth || ch.synth === 'mp3') return;
+      const key = `${ch.synth}_${ch.timbre.name}`;
+      const existing = activeVoices.get(key);
+      if (!existing || volumes[i] > existing.vol) {
+        activeVoices.set(key, { synth: ch.synth, timbre: ch.timbre, vol: volumes[i] });
+      }
     });
+
+    activeVoices.forEach(voice => {
+      playHarmonicStep(voice.synth, voice.timbre.pitchMult, voice.vol, s, voice.timbre);
+    });
+
     stepIndex++;
   }
 
+  function playHarmonicStep(synth, mult, v, s, timbre = timbreProfiles[2]) {
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const t = audioCtx.currentTime;
+
+    if (synth === 'khomus') {
+      if (s % 2 !== 0) return;
+      const base = 110 * mult;
+      const harm = [2, 3, 4, 5, 6, 7, 8, 9][s % 8];
+      const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base, t);
+      f.type = 'bandpass';
+      f.Q.value = timbre.filterQ + 4;
+      f.frequency.setValueAtTime(base * harm, t);
+      f.frequency.exponentialRampToValueAtTime(base * (harm + 1.5), t + 0.18);
+      g.gain.setValueAtTime(0.28 * v, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.22);
+    }
+    else if (synth === 'drum') {
+      if (![0, 4, 8, 12].includes(s)) return;
+      const accent = (s % 4 === 0) ? 1.0 : 0.65;
+      synthTone(v * accent * 1.15, 130 * mult, 36 * mult, 0.22, 'sine');
+    }
+    else if (synth === 'kyryympa') {
+      if (s % 4 !== 0) return;
+      const pattern = [0, 2, 4, 1];
+      const note = pentatonic[pattern[(s / 4) % pattern.length]] * mult;
+      synthTone(v * 0.7, note, note * 1.01, 0.42, timbre.wave, true);
+    }
+    else if (synth === 'bells') {
+      if (![0, 8].includes(s)) return;
+      synthTone(v * 0.4, 1174.66 * mult, 1174.66 * mult, 0.16, 'sine');
+    }
+    else if (synth === 'beatbox') {
+      if ([0, 4, 8, 12].includes(s)) {
+        synthTone(v * 0.95, 150 * mult, 40 * mult, 0.14, 'sine');
+      } else if ([2, 6, 10, 14].includes(s)) {
+        synthTone(v * 0.5, 340 * mult, 120 * mult, 0.1, 'square');
+      } else if (s % 2 === 0) {
+        synthTone(v * 0.22, 2200 * mult, 1800 * mult, 0.04, 'triangle');
+      }
+    }
+    else if (synth === 'toyuk') {
+      if (s !== 0 && s !== 8) return;
+      const note = (s === 0 ? 293.66 : 392.00) * mult;
+      synthTone(v * 0.6, note, note * 1.12, 0.65, 'triangle', true);
+    }
+    else if (synth === 'dog'   && [3, 11].includes(s)) synthTone(v * 0.65, 220 * mult, 440 * mult, 0.14, 'sawtooth');
+    else if (synth === 'cat'   && s === 4)             synthTone(v * 0.55, 440 * mult, 587 * mult, 0.45, 'triangle');
+    else if (synth === 'horse' && s === 0)             synthTone(v * 0.55, 587 * mult, 220 * mult, 0.55, 'sawtooth');
+    else if (synth === 'wolf'  && s === 8)             synthTone(v * 0.55, 293 * mult, 440 * mult, 0.75, 'sine');
+    else if (synth === 'car'   && [0, 8].includes(s))  synthTone(v * 0.65, 73 * mult, 110 * mult, 0.12, 'sawtooth');
+  }
+
   function synthTone(v, f1, f2, dur, type, useVibrato = false) {
-    if (!audioCtx) return;
+    if (!audioCtx || audioCtx.state !== 'running') return;
     const t = audioCtx.currentTime;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type; o.frequency.setValueAtTime(f1, t);
     o.frequency.exponentialRampToValueAtTime(Math.max(f2, 1), t + dur);
-    
     if (useVibrato) {
       const lfo = audioCtx.createOscillator(), lfoGain = audioCtx.createGain();
-      lfo.frequency.value = 6; lfoGain.gain.value = 20;
+      lfo.frequency.value = 6; lfoGain.gain.value = 12;
       lfo.connect(lfoGain); lfoGain.connect(o.frequency);
       lfo.start(t); lfo.stop(t + dur);
     }
-
     g.gain.setValueAtTime(0.35 * v, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(audioCtx.destination);
@@ -735,30 +1005,34 @@
   }
 
   function playTone(freq, type, dur) {
-    if (!audioCtx) return;
+    if (!audioCtx || audioCtx.state !== 'running') return;
     const t = audioCtx.currentTime;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(audioCtx.destination);
     o.start(t); o.stop(t + dur);
   }
 
-  async function toggleFire() {
-    await initAudio();
+  function toggleFire() {
+    unlockAudioSync();
     fireActive = !fireActive;
     document.getElementById('fire-btn').classList.toggle('active', fireActive);
-    if (fireActive) {
+    if (fireActive && audioCtx) {
       const size = audioCtx.sampleRate * 2;
       const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < size; i++) data[i] = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.03;
-      fireNode = audioCtx.createBufferSource(); fireNode.buffer = buf; fireNode.loop = true;
-      const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1000;
+      for (let i = 0; i < size; i++) {
+        data[i] = Math.random() > 0.996 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.03;
+      }
+      fireNode = audioCtx.createBufferSource();
+      fireNode.buffer = buf; fireNode.loop = true;
+      const f = audioCtx.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 1000;
       fireNode.connect(f); f.connect(audioCtx.destination);
       fireNode.start();
-    } else if (fireNode) { 
-      fireNode.stop(); fireNode = null; 
+    } else if (fireNode) {
+      fireNode.stop(); fireNode = null;
       fireParticles = [];
       drawFireCanvas();
     }
@@ -772,13 +1046,13 @@
       el.classList.remove('inside', 'orbiting', 'leader', 'stomping');
       el.classList.add('outside');
       el.style.transition = '';
-      el.style.left = ch.outX + '%'; el.style.top  = ch.outY + '%';
+      el.style.left = ch.outX + '%'; el.style.top = ch.outY + '%';
       el.style.transform = 'translate(-50%, -50%)';
       if (ch.pack !== currentPack) el.classList.add('hidden-pack');
     });
     danceRing.classList.remove('active');
     if (fireActive) toggleFire();
-    setStatus('Хоровод остановлен. Нажми на персонажа, чтобы начать!');
+    setStatus('Хоровод остановлен. Нажми на героя или перетащи звук!');
   }
 
   function setStatus(t) { document.getElementById('status').innerText = t; }
